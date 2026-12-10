@@ -83,7 +83,7 @@ The artwork is in `src/assets/art/originals/`: two silver winter scenes (`maisem
 
 Product photos are shown as cut-outs: the earrings without the photo's own background, on a calm panel. `scripts/make-cutouts.py` removes the background of every photo used by a product and saves a transparent copy in `src/assets/cutouts/` under the same name. The original photo is never changed. It is still what opens in the zoom view, and it is shown as it is whenever a cut-out does not exist yet.
 
-The workflow "Irrota korukuvien taustat" (`.github/workflows/cutouts.yml`) runs that script whenever a photo or a product is saved, commits the new cut-outs and publishes the site again. A new photo therefore appears as it was taken first and switches to the cut-out a few minutes later. You can also start it by hand from the Actions tab. To run it on your own machine: `pip install "rembg[cpu]==2.0.91" pillow && python3 scripts/make-cutouts.py`.
+The workflow "Irrota korukuvien taustat" (`.github/workflows/cutouts.yml`) runs that script whenever a photo or a product is saved, commits the new cut-outs and publishes the site again. A new photo therefore appears as it was taken first and switches to the cut-out a few minutes later. You can also start it by hand from the Actions tab. To run it on your own machine: `pip install "rembg[cpu]==2.0.91" pillow numpy && python3 scripts/make-cutouts.py`.
 
 `src/components/Sprig.astro` places a frame piece on a corner or edge of each picture, behind the cut-out earrings. The place and the piece are picked from the product's id, so they vary from picture to picture but stay the same between builds. Pass `place="tl"` (or `tr`, `bl`, `br`, `left`, `right`) to choose the place yourself.
 

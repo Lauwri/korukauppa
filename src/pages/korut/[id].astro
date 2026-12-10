@@ -66,7 +66,7 @@ const jsonLd = {
 
     <article class="product">
       <div class="gallery" data-gallery>
-        <div class="gallery__frame">
+        <div class="gallery__frame soft">
         <div class="gallery__stage">
           {
             product.shots.length ? (
@@ -284,11 +284,6 @@ const jsonLd = {
     }
   }
 
-  .gallery__frame {
-    position: relative;
-    isolation: isolate;
-    background: var(--tint);
-  }
   .gallery__stage {
     position: relative;
     z-index: 2;

@@ -32,7 +32,7 @@ jobs:
         if: steps.check.outputs.count != '0'
         run: |
           python3 -m venv "$RUNNER_TEMP/cutouts"
-          "$RUNNER_TEMP/cutouts/bin/pip" install --quiet "rembg[cpu]==2.0.91" pillow
+          "$RUNNER_TEMP/cutouts/bin/pip" install --quiet "rembg[cpu]==2.0.91" pillow numpy
       - name: Irrota taustat
         run: |
           if [ -x "$RUNNER_TEMP/cutouts/bin/python" ]; then

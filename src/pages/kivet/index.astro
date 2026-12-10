@@ -137,9 +137,10 @@ const items = await Promise.all(
   }
   .stone__examples a {
     display: block;
+    position: relative;
+    isolation: isolate;
     aspect-ratio: 3 / 4;
     overflow: hidden;
-    background: var(--tint);
   }
   .stone__examples :global(img),
   .stone__examples :global(.ph) {

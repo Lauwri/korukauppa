@@ -340,8 +340,31 @@ textarea {
 
 .cut {
   filter: drop-shadow(0 0.5rem 0.6rem rgb(70 48 26 / 0.2));
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  /* Varmistus kuville, joiden reunat rajautuvat pois: tikun päät häivytetään jo itse kuvassa. */
+  -webkit-mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.5) 3%, #000 7%, #000 93%, rgb(0 0 0 / 0.5) 97%, transparent);
+  mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 0.5) 3%, #000 7%, #000 93%, rgb(0 0 0 / 0.5) 97%, transparent);
+}
+
+/* Pehmeäreunainen kuvapohja: tasainen sävy korun takana häipyy reunoiltaan sivun taustaan.
+   Häivytys on liukuväri eikä sumennus, joten se pysyy tarkkana kaikilla näytöillä.
+   Lapsielementit tarvitsevat z-index-arvon (koriste 1, kuva 2). */
+.soft {
+  position: relative;
+  isolation: isolate;
+}
+.soft::before {
+  --fx: 12%; /* häivytyksen leveys sivuilla */
+  --fy: 9%; /* ja ylhäällä ja alhaalla */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--tint);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, rgb(0 0 0 / 0.05) calc(var(--fx) * 0.15), rgb(0 0 0 / 0.2) calc(var(--fx) * 0.32), rgb(0 0 0 / 0.5) calc(var(--fx) * 0.5), rgb(0 0 0 / 0.8) calc(var(--fx) * 0.68), rgb(0 0 0 / 0.95) calc(var(--fx) * 0.85), #000 var(--fx), #000 calc(100% - var(--fx)), rgb(0 0 0 / 0.95) calc(100% - var(--fx) * 0.85), rgb(0 0 0 / 0.8) calc(100% - var(--fx) * 0.68), rgb(0 0 0 / 0.5) calc(100% - var(--fx) * 0.5), rgb(0 0 0 / 0.2) calc(100% - var(--fx) * 0.32), rgb(0 0 0 / 0.05) calc(100% - var(--fx) * 0.15), transparent 100%), linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.05) calc(var(--fy) * 0.15), rgb(0 0 0 / 0.2) calc(var(--fy) * 0.32), rgb(0 0 0 / 0.5) calc(var(--fy) * 0.5), rgb(0 0 0 / 0.8) calc(var(--fy) * 0.68), rgb(0 0 0 / 0.95) calc(var(--fy) * 0.85), #000 var(--fy), #000 calc(100% - var(--fy)), rgb(0 0 0 / 0.95) calc(100% - var(--fy) * 0.85), rgb(0 0 0 / 0.8) calc(100% - var(--fy) * 0.68), rgb(0 0 0 / 0.5) calc(100% - var(--fy) * 0.5), rgb(0 0 0 / 0.2) calc(100% - var(--fy) * 0.32), rgb(0 0 0 / 0.05) calc(100% - var(--fy) * 0.15), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, rgb(0 0 0 / 0.05) calc(var(--fx) * 0.15), rgb(0 0 0 / 0.2) calc(var(--fx) * 0.32), rgb(0 0 0 / 0.5) calc(var(--fx) * 0.5), rgb(0 0 0 / 0.8) calc(var(--fx) * 0.68), rgb(0 0 0 / 0.95) calc(var(--fx) * 0.85), #000 var(--fx), #000 calc(100% - var(--fx)), rgb(0 0 0 / 0.95) calc(100% - var(--fx) * 0.85), rgb(0 0 0 / 0.8) calc(100% - var(--fx) * 0.68), rgb(0 0 0 / 0.5) calc(100% - var(--fx) * 0.5), rgb(0 0 0 / 0.2) calc(100% - var(--fx) * 0.32), rgb(0 0 0 / 0.05) calc(100% - var(--fx) * 0.15), transparent 100%), linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.05) calc(var(--fy) * 0.15), rgb(0 0 0 / 0.2) calc(var(--fy) * 0.32), rgb(0 0 0 / 0.5) calc(var(--fy) * 0.5), rgb(0 0 0 / 0.8) calc(var(--fy) * 0.68), rgb(0 0 0 / 0.95) calc(var(--fy) * 0.85), #000 var(--fy), #000 calc(100% - var(--fy)), rgb(0 0 0 / 0.95) calc(100% - var(--fy) * 0.85), rgb(0 0 0 / 0.8) calc(100% - var(--fy) * 0.68), rgb(0 0 0 / 0.5) calc(100% - var(--fy) * 0.5), rgb(0 0 0 / 0.2) calc(100% - var(--fy) * 0.32), rgb(0 0 0 / 0.05) calc(100% - var(--fy) * 0.15), transparent 100%);
+  mask-composite: intersect;
 }
 
 /* ---------- Tuoteruudukko ---------- */

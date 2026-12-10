@@ -44,7 +44,7 @@ const jsonLd = {
 
       {
         heroPick && (
-          <a class="hero__media" href={url(heroPick.path)} data-reveal style="--i:3">
+          <a class="hero__media soft" href={url(heroPick.path)} data-reveal style="--i:3">
             <div class="hero__panel">
               <div class="hero__frame">
                 <Img
@@ -95,8 +95,8 @@ const jsonLd = {
   </section>
 
   <section class="section section--tint">
-    <Sprig seed="kivet-a" place="tr" width="clamp(9rem, 22vw, 19rem)" out="0px" sizes="(min-width: 900px) 22vw, 9rem" />
-    <Sprig seed="kivet-b" place="bl" width="clamp(9rem, 22vw, 19rem)" out="0px" sizes="(min-width: 900px) 22vw, 9rem" />
+    <Sprig seed="kivet-a" place="tr" width="clamp(9rem, 22vw, 19rem)" out="0px" drift={0.12} sizes="(min-width: 900px) 22vw, 9rem" />
+    <Sprig seed="kivet-b" place="bl" width="clamp(9rem, 22vw, 19rem)" out="0px" drift={0.12} sizes="(min-width: 900px) 22vw, 9rem" />
     <div class="wrap stones">
       <div class="stones__text">
         <h2 class="title" data-reveal>{home.stones.title}</h2>
@@ -123,7 +123,7 @@ const jsonLd = {
 
   <section class="section">
     <div class="wrap story">
-      <div class="story__panel" data-reveal style="--i:2">
+      <div class="story__panel soft" data-reveal style="--i:2">
         <div class="story__media">
           <Img image={storyShot?.image} alt={`${settings.name}n koruja`} color="#a5682a" sizes="(min-width: 900px) 42vw, 100vw" widths={[480, 720, 960, 1280]} class={storyShot?.cut ? 'cut' : undefined} />
         </div>
@@ -141,8 +141,8 @@ const jsonLd = {
   </section>
 
   <section class="section section--tint">
-    <Sprig seed="ohje-a" place="tl" width="clamp(9rem, 22vw, 19rem)" out="0px" sizes="(min-width: 900px) 22vw, 9rem" />
-    <Sprig seed="ohje-c" place="br" width="clamp(9rem, 22vw, 19rem)" out="0px" sizes="(min-width: 900px) 22vw, 9rem" />
+    <Sprig seed="ohje-a" place="tl" width="clamp(9rem, 22vw, 19rem)" out="0px" drift={0.12} sizes="(min-width: 900px) 22vw, 9rem" />
+    <Sprig seed="ohje-c" place="br" width="clamp(9rem, 22vw, 19rem)" out="0px" drift={0.12} sizes="(min-width: 900px) 22vw, 9rem" />
     <div class="wrap steps">
       <h2 class="title" data-reveal>{home.steps.title}</h2>
       <ol class="steps__list">
@@ -230,11 +230,13 @@ const jsonLd = {
     display: block;
     text-decoration: none;
   }
-  .hero__panel,
-  .story__panel {
+  .hero__panel {
     position: relative;
-    isolation: isolate;
-    background: var(--tint);
+    z-index: 1;
+  }
+  .hero__media::before {
+    --fx: 10%;
+    --fy: 7%;
   }
   .hero__frame {
     position: relative;
@@ -257,9 +259,10 @@ const jsonLd = {
     display: flex;
     justify-content: space-between;
     gap: 1.5rem;
+    position: relative;
+    z-index: 2;
     margin: 0;
-    padding: 0.9rem 1rem;
-    background: var(--tint);
+    padding: 0.5rem 10% 2.25rem;
   }
   .hero__media:hover .hero__caption span:first-child {
     text-decoration: underline;

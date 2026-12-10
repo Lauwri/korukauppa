@@ -27,7 +27,7 @@ const color = product.stones[0]?.color;
   style={`--i:${index % 4}`}
 >
   <a class="card__link" href={url(product.path)}>
-    <div class="card__frame">
+    <div class="card__frame soft">
       <div class:list={['card__media', { 'card__media--two': second }]}>
         <Img image={first?.image} alt={product.title} color={color} eager={eager} sizes={sizes} class={`card__img${first?.cut ? ' cut' : ''}`} />
         {second && <Img image={second.image} alt="" sizes={sizes} class={`card__img card__img--alt${second.cut ? ' cut' : ''}`} />}
@@ -51,12 +51,7 @@ const color = product.stones[0]?.color;
     display: block;
     text-decoration: none;
   }
-  /* Paneeli on kehyksen taustana, koriste sen päällä ja irrotettu koru koristeen edessä. */
-  .card__frame {
-    position: relative;
-    isolation: isolate;
-    background: var(--tint);
-  }
+  /* Pehmeäreunainen pohja (.soft) on kehyksen taustana, koriste sen päällä ja irrotettu koru koristeen edessä. */
   .card__media {
     position: relative;
     z-index: 2;

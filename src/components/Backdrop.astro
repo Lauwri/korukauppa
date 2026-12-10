@@ -16,13 +16,13 @@ const fallback = await getImage({ src: wide, width: 1672, format: 'jpg', quality
 const portrait = '(max-aspect-ratio: 1/1)';
 ---
 
-<div class="backdrop" aria-hidden="true">
+<div class="backdrop" aria-hidden="true" data-backdrop>
   <picture>
     <source media={portrait} type="image/avif" srcset={await set(tall, tallWidths, 'avif')} sizes="150vw" />
     <source media={portrait} type="image/webp" srcset={await set(tall, tallWidths, 'webp')} sizes="150vw" />
     <source type="image/avif" srcset={await set(wide, wideWidths, 'avif')} sizes="115vw" />
     <source type="image/webp" srcset={await set(wide, wideWidths, 'webp')} sizes="115vw" />
-    <img src={fallback.src} alt="" width="1672" height="941" decoding="async" fetchpriority="high" data-backdrop />
+    <img src={fallback.src} alt="" width="1672" height="941" decoding="async" fetchpriority="high" data-layer="1" />
   </picture>
 </div>
 
@@ -46,9 +46,14 @@ const portrait = '(max-aspect-ratio: 1/1)';
     object-fit: cover;
     object-position: 50% 50%;
   }
-  /* Liike päällä: kuva on hieman ikkunaa korkeampi ja liukuu hitaasti ylöspäin. */
+  /* Liike päällä: kuva on ikkunaa korkeampi, jotta sillä on varaa liukua ylöspäin vierityksen mukana. */
   :global(html.parallax) .backdrop img {
-    height: 112%;
+    height: 130%;
     will-change: transform;
+  }
+  @media (min-aspect-ratio: 1/1) {
+    :global(html.parallax) .backdrop img {
+      height: 124%;
+    }
   }
 </style>

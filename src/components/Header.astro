@@ -47,12 +47,13 @@ const isCurrent = (href: string) => path.startsWith(url(href));
 </header>
 
 <style>
-  /* Tavallinen, läpinäkymätön palkki. Ei sumennusta: se rikkoi mobiilivalikon iPhonella. */
+  /* Tavallinen, täysin läpinäkymätön palkki, jottei vierivä teksti kuulla sen läpi.
+     Ei sumennusta: se rikkoi mobiilivalikon iPhonella. */
   .header {
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgb(var(--bg-rgb) / 0.96);
+    background: var(--bg);
   }
   .header__inner {
     display: grid;
