@@ -54,16 +54,25 @@ const isCurrent = (href: string) => path.startsWith(url(href));
     position: sticky;
     top: 0;
     z-index: 50;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s;
+  }
+  /* Lasimainen tausta on omassa kerroksessaan. Jos sumennus olisi suoraan
+     yläpalkissa, Safari (iPhone) rajaisi mobiilivalikon yläpalkin sisään. */
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background: color-mix(in oklab, var(--bg) 86%, transparent);
     backdrop-filter: blur(14px) saturate(1.2);
     -webkit-backdrop-filter: blur(14px) saturate(1.2);
-    border-bottom: 1px solid transparent;
-    transition:
-      border-color 0.3s,
-      background-color 0.3s;
   }
   .header:global(.is-stuck) {
     border-bottom-color: var(--line);
+  }
+  :global(html.menu-open) .header::before {
+    background: var(--bg);
   }
   .header__inner {
     display: grid;
@@ -200,11 +209,15 @@ const isCurrent = (href: string) => path.startsWith(url(href));
     }
     .nav {
       position: fixed;
-      inset: 0;
+      left: 0;
+      right: 0;
       top: var(--header-bottom, 4.25rem);
+      height: calc(100vh - var(--header-bottom, 4.25rem));
+      height: calc(100dvh - var(--header-bottom, 4.25rem));
       z-index: 40;
       display: grid;
       place-items: center;
+      overflow-y: auto;
       background: var(--bg);
       opacity: 0;
       visibility: hidden;
