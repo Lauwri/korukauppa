@@ -23,6 +23,8 @@ Kun painat **Save**, muutos näkyy sivustolla noin kahden minuutin kuluttua.
 
 Vinkki hyvään kuvaan: luonnonvalo ikkunan vieressä, vaalea ja rauhallinen tausta, koru keskellä kuvaa.
 
+Sivusto irrottaa korun kuvan taustasta itsestään. Uusi kuva näkyy ensin sellaisenaan ja vaihtuu muutaman minuutin kuluttua versioon, jossa näkyy vain koru. Sinun ei tarvitse tehdä mitään. Tasainen, vaalea tausta auttaa: silloin koru irtoaa siististi. Alkuperäinen valokuva säilyy, ja se aukeaa, kun kuvaa napauttaa suuremmaksi.
+
 ## Kun koru on myyty
 
 1. Avaa koru kohdasta **Korut**.

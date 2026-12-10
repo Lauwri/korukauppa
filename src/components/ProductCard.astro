@@ -1,5 +1,6 @@
 ---
 import Img from './Img.astro';
+import Sprig from './Sprig.astro';
 import type { Product } from '../lib/catalog';
 import { url, formatPrice, statusLabels } from '../lib/site';
 
@@ -10,7 +11,7 @@ interface Props {
   index?: number;
 }
 const { product, eager = false, sizes, index = 0 } = Astro.props;
-const [first, second] = product.images;
+const [first, second] = product.shots;
 const color = product.stones[0]?.color;
 ---
 
@@ -26,9 +27,12 @@ const color = product.stones[0]?.color;
   style={`--i:${index % 4}`}
 >
   <a class="card__link" href={url(product.path)}>
-    <div class="card__media blend">
-      <Img image={first} alt={product.title} color={color} eager={eager} sizes={sizes} class="card__img" />
-      {second && <Img image={second} alt="" sizes={sizes} class="card__img card__img--alt" />}
+    <div class="card__frame">
+      <div class:list={['card__media', { 'card__media--two': second }]}>
+        <Img image={first?.image} alt={product.title} color={color} eager={eager} sizes={sizes} class={`card__img${first?.cut ? ' cut' : ''}`} />
+        {second && <Img image={second.image} alt="" sizes={sizes} class={`card__img card__img--alt${second.cut ? ' cut' : ''}`} />}
+      </div>
+      <Sprig seed={product.id} />
     </div>
     <div class="card__body">
       <h3 class="card__title">{product.title}</h3>
@@ -46,6 +50,9 @@ const color = product.stones[0]?.color;
   .card__link {
     display: block;
     text-decoration: none;
+  }
+  .card__frame {
+    position: relative;
   }
   .card__media {
     position: relative;
@@ -73,6 +80,11 @@ const color = product.stones[0]?.color;
   .card__link:hover :global(.card__img--alt),
   .card__link:focus-visible :global(.card__img--alt) {
     opacity: 1;
+  }
+  /* Irrotetut kuvat vaihtuvat ristiin, muuten ensimmäinen kuva näkyisi toisen läpi. */
+  .card__link:hover .card__media--two :global(.card__img:not(.card__img--alt)),
+  .card__link:focus-visible .card__media--two :global(.card__img:not(.card__img--alt)) {
+    opacity: 0;
   }
   .card[data-status='sold'] :global(.card__img) {
     filter: saturate(0.4) opacity(0.7);

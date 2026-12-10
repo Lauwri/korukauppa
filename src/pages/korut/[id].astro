@@ -4,6 +4,7 @@ import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Img from '../../components/Img.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import Sprig from '../../components/Sprig.astro';
 import { getCatalog, related, type Product } from '../../lib/catalog';
 import { thumbUrl, shareImageUrl } from '../../lib/images';
 import { settings, url, formatPrice, categoryLabel, statusLabels, absoluteUrl } from '../../lib/site';
@@ -22,7 +23,7 @@ const { Content } = await render(product.entry);
 
 const more = related(product, products, 4);
 const color = product.stones[0]?.color;
-const thumb = await thumbUrl(product.images[0]);
+const thumb = await thumbUrl(product.shots[0]?.image);
 const share = await shareImageUrl(product.images[0]);
 const zoom = await Promise.all(product.images.map((image) => getImage({ src: image, width: Math.min(1800, image.width), format: 'webp', quality: 82 })));
 
@@ -65,13 +66,15 @@ const jsonLd = {
 
     <article class="product">
       <div class="gallery" data-gallery>
-        <div class="gallery__stage blend">
+        <div class="gallery__frame">
+        <div class="gallery__stage">
           {
-            product.images.length ? (
-              product.images.map((image, i) => (
-                <button class="gallery__slide" type="button" data-slide={i} data-zoom={zoom[i].src} hidden={i !== 0} aria-label="Suurenna kuva">
+            product.shots.length ? (
+              product.shots.map(({ image, cut }, i) => (
+                <button class="gallery__slide" type="button" data-slide={i} data-zoom={zoom[i].src} hidden={i !== 0} aria-label="Näytä alkuperäinen valokuva suurena">
                   <Img
                     image={image}
+                    class={cut ? 'cut' : undefined}
                     alt={i === 0 ? product.title : `${product.title}, kuva ${i + 1}`}
                     eager={i === 0}
                     widths={[480, 720, 960, 1280, 1600]}
@@ -86,11 +89,13 @@ const jsonLd = {
             )
           }
         </div>
+        <Sprig seed={product.id} />
+        </div>
         {
-          product.images.length > 1 && (
+          product.shots.length > 1 && (
             <div class="gallery__thumbs">
-              {product.images.map((image, i) => (
-                <button class="blend" type="button" data-thumb={i} aria-label={`Näytä kuva ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}>
+              {product.shots.map(({ image }, i) => (
+                <button type="button" data-thumb={i} aria-label={`Näytä kuva ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}>
                   <Img image={image} alt="" widths={[160, 320]} sizes="80px" />
                 </button>
               ))}
@@ -279,6 +284,12 @@ const jsonLd = {
     }
   }
 
+  .gallery__frame {
+    position: relative;
+  }
+  .gallery__frame :global(.sprig) {
+    width: 44%;
+  }
   .gallery__stage {
     position: relative;
     aspect-ratio: 3 / 4;

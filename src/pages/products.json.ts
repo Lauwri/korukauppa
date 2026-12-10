@@ -12,7 +12,7 @@ export const GET: APIRoute = async () => {
       title: p.title,
       price: p.price,
       status: p.status,
-      image: await thumbUrl(p.images[0]),
+      image: await thumbUrl(p.shots[0]?.image),
       url: url(p.path),
     })),
   );

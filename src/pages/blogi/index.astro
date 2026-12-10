@@ -32,7 +32,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, 
                   <p>{post.data.excerpt}</p>
                 </div>
                 {cover && (
-                  <div class="post__media blend">
+                  <div class="post__media">
                     <Img image={cover} alt="" sizes="(min-width: 900px) 20vw, 100vw" />
                   </div>
                 )}

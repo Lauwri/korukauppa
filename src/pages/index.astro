@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Img from '../components/Img.astro';
 import ProductCard from '../components/ProductCard.astro';
+import Sprig from '../components/Sprig.astro';
 import { getCollection } from 'astro:content';
 import { getCatalog } from '../lib/catalog';
 import { resolveImage } from '../lib/images';
@@ -15,7 +16,9 @@ const withImages = available.filter((p) => p.images.length);
 const heroPick = withImages.find((p) => p.featured) ?? withImages[0] ?? available[0];
 const latest = available.slice(0, 8);
 const stoneList = stones.filter((s) => s.count > 0);
-const storyImage = resolveImage(home.story.image) ?? withImages.filter((p) => p !== heroPick && p.featured)[1]?.images[0] ?? withImages.find((p) => p !== heroPick)?.images[0];
+const ownStoryImage = resolveImage(home.story.image);
+const storyPick = withImages.filter((p) => p !== heroPick && p.featured)[1] ?? withImages.find((p) => p !== heroPick);
+const storyShot = ownStoryImage ? { image: ownStoryImage, cut: false } : storyPick?.shots[0];
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, 3);
 
@@ -42,15 +45,20 @@ const jsonLd = {
       {
         heroPick && (
           <a class="hero__media" href={url(heroPick.path)} data-reveal style="--i:3">
-            <div class="hero__frame blend">
-              <Img
-                image={heroPick.images[0]}
-                alt={heroPick.title}
-                color={heroPick.stones[0]?.color}
-                eager
-                widths={[480, 720, 960, 1280, 1500]}
-                sizes="(min-width: 900px) 48vw, 100vw"
-              />
+            <div class="hero__panel">
+              <div class="hero__frame">
+                <Img
+                  image={heroPick.shots[0]?.image}
+                  alt={heroPick.title}
+                  color={heroPick.stones[0]?.color}
+                  eager
+                  widths={[480, 720, 960, 1280, 1500]}
+                  sizes="(min-width: 900px) 48vw, 100vw"
+                  class={heroPick.shots[0]?.cut ? 'cut' : undefined}
+                />
+              </div>
+              <Sprig seed="hero-a" place="tr" />
+              <Sprig seed="hero-b" place="bl" />
             </div>
             <p class="hero__caption small">
               <span>{heroPick.title}</span>
@@ -113,8 +121,11 @@ const jsonLd = {
 
   <section class="section">
     <div class="wrap story">
-      <div class="story__media blend" data-reveal style="--i:2">
-        <Img image={storyImage} alt={`${settings.name}n koruja`} color="#a5682a" sizes="(min-width: 900px) 42vw, 100vw" widths={[480, 720, 960, 1280]} />
+      <div class="story__panel" data-reveal style="--i:2">
+        <div class="story__media">
+          <Img image={storyShot?.image} alt={`${settings.name}n koruja`} color="#a5682a" sizes="(min-width: 900px) 42vw, 100vw" widths={[480, 720, 960, 1280]} class={storyShot?.cut ? 'cut' : undefined} />
+        </div>
+        <Sprig seed="story" place="br" />
       </div>
       <div class="story__text">
         <h2 class="title" data-reveal>{home.story.title}</h2>
@@ -200,6 +211,13 @@ const jsonLd = {
     display: block;
     text-decoration: none;
   }
+  .hero__panel,
+  .story__panel {
+    position: relative;
+  }
+  .hero__panel :global(.sprig) {
+    width: 42%;
+  }
   .hero__frame {
     aspect-ratio: 4 / 5;
     overflow: hidden;
@@ -220,7 +238,7 @@ const jsonLd = {
     display: flex;
     justify-content: space-between;
     gap: 1.5rem;
-    margin: 0.75rem 0 0;
+    margin: 1rem 0 0;
   }
   .hero__media:hover .hero__caption span:first-child {
     text-decoration: underline;

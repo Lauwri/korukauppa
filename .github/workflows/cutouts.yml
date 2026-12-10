@@ -1,0 +1,57 @@
+# Irrottaa uusien korukuvien taustan, jotta korut näkyvät sivulla ilman valokuvan omaa taustaa.
+# Käynnistyy itsestään, kun sisällönhallinnassa lisätään kuva tai tallennetaan koru.
+# Uusi kuva näkyy ensin sellaisenaan ja vaihtuu irrotettuun muutaman minuutin kuluttua.
+name: Irrota korukuvien taustat
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/assets/uploads/**"
+      - "src/content/products/**"
+      - "scripts/make-cutouts.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: cutouts
+  cancel-in-progress: false
+
+jobs:
+  cutouts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tarkista, onko uusia kuvia
+        id: check
+        run: echo "count=$(python3 scripts/make-cutouts.py --count)" >> "$GITHUB_OUTPUT"
+      - name: Asenna taustanpoisto
+        if: steps.check.outputs.count != '0'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cutouts"
+          "$RUNNER_TEMP/cutouts/bin/pip" install --quiet "rembg[cpu]==2.0.91" pillow
+      - name: Irrota taustat
+        run: |
+          if [ -x "$RUNNER_TEMP/cutouts/bin/python" ]; then
+            "$RUNNER_TEMP/cutouts/bin/python" scripts/make-cutouts.py
+          else
+            python3 scripts/make-cutouts.py
+          fi
+      - name: Tallenna irrotetut kuvat
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A src/assets/cutouts
+          if git diff --cached --quiet; then
+            echo "Ei uusia irrotettavia kuvia."
+          else
+            git commit -m "Irrota korukuvien taustat"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+            gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}"
+          fi

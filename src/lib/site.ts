@@ -44,3 +44,13 @@ export const statusLabels = { available: 'Saatavilla', reserved: 'Varattu', sold
 
 /** Tilaaminen on käytössä, kun sähköposti tai lomakeavain on asetettu. */
 export const ordersOpen = Boolean(settings.email?.trim() || settings.orders?.web3formsKey?.trim());
+
+/** Pysyvä luku tekstistä: sama koru saa aina saman koristeen samaan kulmaan. */
+export function hash(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}

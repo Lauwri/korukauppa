@@ -31,6 +31,35 @@ export function resolveImage(ref?: string | null): ImageMetadata | undefined {
   return byKey.get(key.toLowerCase());
 }
 
+/**
+ * Taustasta irrotetut korukuvat (scripts/make-cutouts.py tekee ne kansioon src/assets/cutouts).
+ * Sama nimi kuin alkuperäisellä kuvalla, pääte .webp.
+ */
+const cutoutModules = import.meta.glob<{ default: ImageMetadata }>('/src/assets/cutouts/**/*.webp', { eager: true });
+const cutoutByKey = new Map<string, ImageMetadata>();
+for (const [path, mod] of Object.entries(cutoutModules)) {
+  cutoutByKey.set(path.replace('/src/assets/cutouts/', '').replace(/\.webp$/i, '').toLowerCase(), mod.default);
+}
+
+const refKey = (ref: string) => {
+  let key = String(ref).trim();
+  try {
+    key = decodeURIComponent(key);
+  } catch {
+    /* jätetään sellaisenaan */
+  }
+  return key
+    .replace(/^https?:\/\/[^/]+/, '')
+    .replace(/^\/+/, '')
+    .replace(/^(src\/assets\/|public\/)?uploads\//, '')
+    .toLowerCase();
+};
+
+export function resolveCutout(ref?: string | null): ImageMetadata | undefined {
+  if (!ref) return undefined;
+  return cutoutByKey.get(refKey(ref).replace(/\.[a-z0-9]+$/, ''));
+}
+
 export function resolveImages(refs: string[] = []): ImageMetadata[] {
   return refs.map(resolveImage).filter((x): x is ImageMetadata => Boolean(x));
 }

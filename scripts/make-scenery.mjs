@@ -275,8 +275,124 @@ for (let i = 0; i < 22; i++) {
 }
 const starSvg = svg(`0 0 ${SW} ${SH}`, SW, SH, [300, 260], `<path stroke-width="1.5" d="${stars.join('')}"/><g stroke-width="3">${dots.join('')}</g>`, true);
 
+// ---------------------------------------------------------------- köynnökset
+// Hopeiset lehtiköynnökset korukuvien kulmiin ja reunoille. Varsi on samaa hopealankaa kuin
+// kuuset ja poro, ja lehdissä on pehmeä hopean sävytys. Kuviot on piirretty vasempaan
+// yläkulmaan; sivu kääntää ne muihin kulmiin ja reunoille (src/components/Sprig.astro).
+const RAD = Math.PI / 180;
+
+/** Tihentää pehmeän käyrän pisteiksi, joilla on myös kulkusuunta. */
+function sample(pts, n) {
+  const out = [];
+  const at = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))];
+  for (let j = 0; j <= n; j++) {
+    const t = (j / n) * (pts.length - 1);
+    const i = Math.min(pts.length - 2, Math.floor(t));
+    const u = t - i;
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const cr = (k) => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * u + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u * u + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * u * u * u);
+    out.push([cr(0), cr(1)]);
+  }
+  return out.map((p, j) => {
+    const a = out[Math.max(0, j - 1)];
+    const b = out[Math.min(out.length - 1, j + 1)];
+    return { x: p[0], y: p[1], a: Math.atan2(b[1] - a[1], b[0] - a[0]) };
+  });
+}
+
+function leafShape(x, y, angle, len, wid) {
+  const c = Math.cos(angle);
+  const sn = Math.sin(angle);
+  const P = (u, v) => `${f(x + u * c - v * sn)} ${f(y + u * sn + v * c)}`;
+  return `M${P(0, 0)}C${P(len * 0.2, -wid)} ${P(len * 0.62, -wid * 0.78)} ${P(len, 0)}C${P(len * 0.62, wid * 0.7)} ${P(len * 0.2, wid * 0.86)} ${P(0, 0)}Z`;
+}
+
+/**
+ * Köynnös: päävarsi pisteiden kautta, sen ympäri kiertyvä toinen lanka, lehtiä vuorotellen
+ * molemmin puolin ja muutama sivuverso.
+ */
+function vine(pts, { leaves = 9, size = 1, twigs = 2, start = 0.1 } = {}) {
+  const sp = sample(pts, 60);
+  const stems = [curve(pts)];
+  // toinen lanka kiertyy päävarren ympäri
+  stems.push(curve(sp.filter((_, i) => i % 4 === 0).map((p, i) => [p.x + Math.cos(p.a + Math.PI / 2) * Math.sin(i * 1.5) * 7 * size, p.y + Math.sin(p.a + Math.PI / 2) * Math.sin(i * 1.5) * 7 * size])));
+  const petioles = [];
+  const blades = [];
+  const veins = [];
+  const addLeaf = (x, y, dir, k) => {
+    const len = rr(44, 66) * size * k;
+    const wid = len * rr(0.3, 0.38);
+    const pl = rr(10, 20) * size;
+    const lx = x + Math.cos(dir) * pl;
+    const ly = y + Math.sin(dir) * pl;
+    petioles.push(`M${f(x)} ${f(y)}L${f(lx)} ${f(ly)}`);
+    const la = dir + rr(-0.25, 0.25);
+    blades.push(leafShape(lx, ly, la, len, wid));
+    veins.push(`M${f(lx)} ${f(ly)}L${f(lx + Math.cos(la) * len * 0.72)} ${f(ly + Math.sin(la) * len * 0.72)}`);
+  };
+  let side = 1;
+  for (let i = 0; i < leaves; i++) {
+    const t = start + ((1 - start) * i) / (leaves - 1);
+    const p = sp[Math.round(t * 60)];
+    side = -side;
+    const last = i === leaves - 1;
+    addLeaf(p.x, p.y, last ? p.a : p.a + side * rr(38, 62) * RAD, 1 - t * 0.3);
+  }
+  for (let j = 0; j < twigs; j++) {
+    const p = sp[Math.round((0.3 + j * 0.3) * 60)];
+    const dir = p.a + (j % 2 ? -1 : 1) * rr(40, 60) * RAD;
+    const l = rr(60, 90) * size;
+    const mid = [p.x + Math.cos(dir) * l * 0.5 + Math.cos(dir + 1.2) * 8, p.y + Math.sin(dir) * l * 0.5 + Math.sin(dir + 1.2) * 8];
+    const end = [p.x + Math.cos(dir) * l, p.y + Math.sin(dir) * l];
+    stems.push(curve([[p.x, p.y], mid, end]));
+    addLeaf(mid[0], mid[1], dir + 0.9, 0.7);
+    addLeaf(mid[0], mid[1], dir - 0.9, 0.7);
+    addLeaf(end[0], end[1], dir, 0.8);
+  }
+  return { stems, petioles, blades, veins };
+}
+
+function sprigSvg(w, h, v) {
+  // 50 yksikön marginaali joka puolella, jotta lehdet eivät leikkaudu kuvan reunaan
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 ${w + 100} ${h + 100}" width="${w + 100}" height="${h + 100}" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    ${silver(240, 190)}
+    <linearGradient id="l" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef0f1"/>
+      <stop offset="0.55" stop-color="#c2c7cb"/>
+      <stop offset="1" stop-color="#8d949a"/>
+    </linearGradient>
+    <g id="a">
+      <path stroke-width="4.5" d="${v.stems.join('')}"/>
+      <path stroke-width="3.4" d="${v.petioles.join('')}"/>
+    </g>
+  </defs>
+  <use href="#a" stroke="#4d555b" opacity="0.14" transform="translate(2 3)"/>
+  <path d="${v.blades.join('')}" fill="#4d555b" opacity="0.12" transform="translate(2 3)"/>
+  <use href="#a" stroke="url(#s)"/>
+  ${v.blades.map((d) => `<path d="${d}" fill="url(#l)" stroke="url(#s)" stroke-width="2.2"/>`).join('')}
+  <path d="${v.veins.join('')}" stroke="#fff" stroke-width="1.6" opacity="0.6"/>
+</svg>
+`;
+}
+
+const sprigs = {
+  // 1: kaari kulman ympäri
+  'koynnos-1': sprigSvg(420, 420, vine([[8, 400], [22, 300], [52, 196], [112, 108], [214, 48], [330, 22], [404, 16]], { leaves: 11, twigs: 2 })),
+  // 2: pitkä verso reunaa pitkin
+  'koynnos-2': sprigSvg(520, 240, vine([[10, 60], [110, 34], [230, 44], [340, 78], [430, 82], [510, 60]], { leaves: 10, twigs: 2, size: 0.95 })),
+  // 3: kaksi lyhyttä versoa kulmasta
+  'koynnos-3': (() => {
+    const a = vine([[14, 14], [80, 52], [150, 70], [236, 62], [316, 34]], { leaves: 7, twigs: 1, size: 0.9, start: 0.2 });
+    const b = vine([[14, 14], [40, 86], [52, 160], [40, 240], [20, 306]], { leaves: 6, twigs: 1, size: 0.85, start: 0.25 });
+    for (const k of Object.keys(a)) a[k].push(...b[k]);
+    return sprigSvg(360, 340, a);
+  })(),
+};
+
 mkdirSync('public/scenery', { recursive: true });
 writeFileSync('public/scenery/puu.svg', treeSvg);
 writeFileSync('public/scenery/poro.svg', deerSvg);
 writeFileSync('public/scenery/tahdet.svg', starSvg);
-for (const [n, s] of [['puu', treeSvg], ['poro', deerSvg], ['tahdet', starSvg]]) console.log(`${n}.svg`, (s.length / 1024).toFixed(1), 'kB');
+for (const [n, s] of Object.entries(sprigs)) writeFileSync(`public/scenery/${n}.svg`, s);
+for (const [n, s] of [['puu', treeSvg], ['poro', deerSvg], ['tahdet', starSvg], ...Object.entries(sprigs)]) console.log(`${n}.svg`, (s.length / 1024).toFixed(1), 'kB');

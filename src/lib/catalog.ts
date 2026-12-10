@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
-import { resolveImages } from './images';
+import { resolveImage, resolveCutout } from './images';
 
 export interface Stone {
   id: string;
@@ -22,7 +22,10 @@ export interface Product {
   date: Date;
   stoneIds: string[];
   stones: Stone[];
+  /** Alkuperäiset valokuvat (suurennos, some-jaot). */
   images: ImageMetadata[];
+  /** Sivulla näytettävät kuvat: taustasta irrotettu versio, tai alkuperäinen jos sitä ei vielä ole. */
+  shots: { image: ImageMetadata; cut: boolean }[];
   paymentLink: string;
   path: string;
   entry: CollectionEntry<'products'>;
@@ -66,6 +69,7 @@ async function load() {
         .map((ref) => stoneById.get(stoneRef(ref)) ?? stoneByName.get(slug(ref)))
         .filter((s): s is Stone => Boolean(s));
       const unique = [...new Set(linked)];
+      const photos = entry.data.images.map((ref) => ({ image: resolveImage(ref), cutout: resolveCutout(ref) })).filter((x) => x.image);
       return {
         id: entry.id,
         title: entry.data.title,
@@ -76,7 +80,8 @@ async function load() {
         date: entry.data.date,
         stoneIds: unique.map((s) => s.id),
         stones: unique,
-        images: resolveImages(entry.data.images),
+        images: photos.map((x) => x.image!),
+        shots: photos.map((x) => ({ image: x.cutout ?? x.image!, cut: Boolean(x.cutout) })),
         paymentLink: /^https:\/\//.test(entry.data.paymentLink.trim()) ? entry.data.paymentLink.trim() : '',
         path: `/korut/${entry.id}/`,
         entry,
