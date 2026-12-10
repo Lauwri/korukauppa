@@ -1,0 +1,609 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { getCollection } from 'astro:content';
+import { getCatalog } from '../lib/catalog';
+import { resolveImage } from '../lib/images';
+import { settings, home, url, emphasize, formatPrice, formatDate, absoluteUrl } from '../lib/site';
+
+const { products, stones } = await getCatalog();
+const available = products.filter((p) => p.status !== 'sold');
+
+// Etusivun kuvakollaasi: ensin suosikeiksi merkityt korut, sitten uusimmat.
+const withImages = available.filter((p) => p.images.length);
+const heroPicks = [...withImages.filter((p) => p.featured), ...withImages.filter((p) => !p.featured), ...available.filter((p) => !p.images.length)].slice(0, 3);
+const latest = available.slice(0, 8);
+const stoneList = stones.filter((s) => s.count > 0);
+const storyImage = resolveImage(home.story.image) ?? withImages.find((p) => !heroPicks.includes(p))?.images[0];
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, 3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Store',
+  name: settings.name,
+  description: settings.description,
+  url: absoluteUrl('/', Astro.site),
+};
+---
+
+<Base jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="eyebrow" data-reveal>{home.hero.eyebrow}</p>
+        <h1 class="display" data-reveal style="--i:1" set:html={emphasize(home.hero.title)} />
+        <p class="lead" data-reveal style="--i:2">{home.hero.text}</p>
+        <div class="hero__actions" data-reveal style="--i:3">
+          <a class="btn" href={url('/korut/')}>{home.hero.primaryLabel}</a>
+          <a class="link-arrow" href={url('/tarina/')}>{home.hero.secondaryLabel}</a>
+        </div>
+        <ul class="hero__stones" aria-label="Kivet" data-reveal style="--i:4">
+          {
+            stoneList.slice(0, 7).map((s) => (
+              <li>
+                <a href={url(`/korut/?kivi=${s.id}`)} title={s.name}>
+                  <span class="gem" style={`--c:${s.color}`} />
+                  <span class="sr-only">{s.name}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="hero__art" aria-label="Koruja valikoimasta">
+        {
+          heroPicks.map((p, i) => (
+            <a class={`arch arch--${i + 1}`} href={url(p.path)} data-reveal style={`--i:${i + 1}`}>
+              <Img
+                image={p.images[0]}
+                alt={p.title}
+                color={p.stones[0]?.color}
+                eager={i === 0}
+                sizes={i === 0 ? '(min-width: 900px) 34vw, 62vw' : '(min-width: 900px) 20vw, 40vw'}
+              />
+            </a>
+          ))
+        }
+        {
+          heroPicks[0] && (
+            <a class="hero__tag" href={url(heroPicks[0].path)} data-reveal style="--i:4">
+              <span class="gem" style={`--c:${heroPicks[0].stones[0]?.color ?? '#b9a88c'}`} />
+              <span>
+                <strong>{heroPicks[0].stones[0]?.name ?? 'Uutuus'}</strong>
+                <small>{formatPrice(heroPicks[0].price)}</small>
+              </span>
+            </a>
+          )
+        }
+        <span class="hero__ring" aria-hidden="true" />
+      </div>
+    </div>
+  </section>
+
+  <section class="values" aria-label={`Miksi ${settings.name}`}>
+    <ul class="wrap values__list">
+      {
+        home.values.map((v, i) => (
+          <li data-reveal style={`--i:${i}`}>
+            <h2>{v.title}</h2>
+            <p>{v.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">{home.latest.eyebrow}</p>
+          <h2 class="h2">{home.latest.title}</h2>
+        </div>
+        <a class="link-arrow" href={url('/korut/')}>Kaikki {available.length} korua</a>
+      </div>
+      <div class="product-grid">
+        {latest.map((p, i) => <ProductCard product={p} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint stones">
+    <div class="wrap">
+      <div class="section-head section-head--center">
+        <p class="eyebrow eyebrow--center">{home.stones.eyebrow}</p>
+        <h2 class="h2">{home.stones.title}</h2>
+        <p class="lead">{home.stones.text}</p>
+      </div>
+      <ul class="stones__list">
+        {
+          stoneList.map((s, i) => (
+            <li data-reveal style={`--i:${i % 6}`}>
+              <a href={url(`/korut/?kivi=${s.id}`)}>
+                <span class="gem" style={`--c:${s.color}`} />
+                <strong>{s.name}</strong>
+                <small>{s.count === 1 ? '1 koru' : `${s.count} korua`}</small>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="stones__more">
+        <a class="link-arrow" href={url('/kivet/')}>Tutustu kiviin</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section story">
+    <div class="wrap story__grid">
+      <div class="story__media" data-reveal>
+        <div class="story__frame">
+          <Img image={storyImage} alt={`${settings.name}n koruja`} color="#a5682a" sizes="(min-width: 900px) 40vw, 90vw" />
+        </div>
+      </div>
+      <div class="story__text">
+        <p class="eyebrow" data-reveal>{home.story.eyebrow}</p>
+        <h2 class="h2" data-reveal style="--i:1">{home.story.title}</h2>
+        <p class="lead" data-reveal style="--i:2">{home.story.text}</p>
+        {
+          home.story.quote && (
+            <blockquote data-reveal style="--i:3">
+              <p>{home.story.quote}</p>
+            </blockquote>
+          )
+        }
+        <p data-reveal style="--i:4">
+          <a class="link-arrow" href={url('/tarina/')}>{home.story.linkLabel}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section steps">
+    <div class="wrap">
+      <div class="section-head section-head--center">
+        <p class="eyebrow eyebrow--center">{home.steps.eyebrow}</p>
+        <h2 class="h2">{home.steps.title}</h2>
+      </div>
+      <ol class="steps__list">
+        {
+          home.steps.items.map((step, i) => (
+            <li data-reveal style={`--i:${i}`}>
+              <span class="steps__num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3 class="h3">{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  {
+    posts.length > 0 && (
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">{home.blog.eyebrow}</p>
+              <h2 class="h2">{home.blog.title}</h2>
+            </div>
+            <a class="link-arrow" href={url('/blogi/')}>
+              Kaikki kirjoitukset
+            </a>
+          </div>
+          <div class="posts">
+            {posts.map((post, i) => (
+              <a class="post" href={url(`/blogi/${post.id}/`)} data-reveal style={`--i:${i}`}>
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                <h3 class="h3">{post.data.title}</h3>
+                <p>{post.data.excerpt}</p>
+                <span class="link-arrow">Lue lisää</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="closing">
+    <div class="wrap closing__inner" data-reveal>
+      <div class="closing__gems" aria-hidden="true">
+        {stoneList.slice(0, 5).map((s) => <span class="gem" style={`--c:${s.color}`} />)}
+      </div>
+      <h2 class="h1">{home.closing.title}</h2>
+      <p>{home.closing.text}</p>
+      <a class="btn btn--light" href={url('/korut/')}>{home.closing.label}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ----- Hero ----- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(2.5rem, 6vw, 5.5rem) clamp(3.5rem, 8vw, 7rem);
+    background:
+      radial-gradient(60% 70% at 85% 10%, color-mix(in oklab, var(--gold) 16%, transparent), transparent 70%),
+      radial-gradient(50% 60% at 0% 100%, color-mix(in oklab, #e6b3bd 22%, transparent), transparent 70%);
+  }
+  .hero__grid {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+    }
+  }
+  .hero__text .lead {
+    margin-top: 1.6rem;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem 2rem;
+    margin-top: 2.25rem;
+  }
+  .hero__stones {
+    display: flex;
+    gap: 0.7rem;
+    margin: 2.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 1.55rem;
+  }
+  .hero__stones a {
+    display: block;
+    border-radius: 50%;
+    transition: transform 0.35s var(--ease);
+  }
+  .hero__stones a:hover {
+    transform: translateY(-4px) scale(1.08);
+  }
+
+  .hero__art {
+    position: relative;
+    aspect-ratio: 1 / 1.08;
+    max-width: 620px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .arch {
+    position: absolute;
+    display: block;
+    overflow: hidden;
+    border-radius: 999px 999px var(--radius) var(--radius);
+    background: var(--bg-2);
+    box-shadow: var(--shadow);
+  }
+  .arch :global(img),
+  .arch :global(.ph) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.4s var(--ease);
+  }
+  .arch:hover :global(img) {
+    transform: scale(1.05);
+  }
+  .arch--1 {
+    left: 0;
+    top: 4%;
+    width: 60%;
+    height: 88%;
+    z-index: 2;
+  }
+  .arch--2 {
+    right: 0;
+    top: 0;
+    width: 36%;
+    height: 46%;
+    z-index: 1;
+  }
+  .arch--3 {
+    right: 4%;
+    bottom: 0;
+    width: 32%;
+    height: 40%;
+    border-radius: var(--radius) var(--radius) 999px 999px;
+    z-index: 3;
+  }
+  .hero__ring {
+    position: absolute;
+    left: 44%;
+    bottom: -6%;
+    width: 34%;
+    aspect-ratio: 1;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    opacity: 0.6;
+    z-index: 0;
+  }
+  .hero__tag {
+    position: absolute;
+    left: -4%;
+    bottom: 9%;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.75rem 1.2rem 0.75rem 0.85rem;
+    background: var(--surface);
+    border-radius: 999px;
+    box-shadow: var(--shadow);
+    text-decoration: none;
+    font-size: 0.9rem;
+    line-height: 1.2;
+  }
+  .hero__tag .gem {
+    font-size: 1.9rem;
+  }
+  .hero__tag strong {
+    display: block;
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    font-weight: 550;
+  }
+  .hero__tag small {
+    color: var(--ink-2);
+    font-size: 0.85rem;
+  }
+  @media (max-width: 899px) {
+    .hero__art {
+      max-width: 460px;
+    }
+    .hero__tag {
+      left: 0;
+    }
+  }
+
+  /* ----- Arvot ----- */
+  .values {
+    border-block: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .values__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .values__list li {
+    padding: 1.6rem 1rem 1.6rem 0;
+  }
+  .values__list li:nth-child(even) {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--line);
+  }
+  .values__list li:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 900px) {
+    .values__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .values__list li {
+      padding: 2rem 1.75rem;
+      border-top: 0 !important;
+      border-left: 1px solid var(--line);
+    }
+    .values__list li:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+  .values h2 {
+    font-size: 1.35rem;
+    margin-bottom: 0.3rem;
+  }
+  .values p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  /* ----- Kivet ----- */
+  .stones__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    gap: 2rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .stones__list a {
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+    text-align: center;
+    text-decoration: none;
+  }
+  .stones__list .gem {
+    font-size: clamp(4rem, 7vw, 5.25rem);
+    margin-bottom: 0.9rem;
+    transition: transform 0.6s var(--ease);
+  }
+  .stones__list a:hover .gem {
+    transform: translateY(-6px) rotate(-8deg);
+  }
+  .stones__list strong {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-weight: 550;
+    line-height: 1.15;
+  }
+  .stones__list small {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .stones__more {
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+    text-align: center;
+  }
+
+  /* ----- Tarina ----- */
+  .story__grid {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .story__grid {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+    }
+  }
+  .story__frame {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    max-width: 480px;
+    margin-inline: auto;
+    border-radius: 999px 999px var(--radius) var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .story__frame :global(img),
+  .story__frame :global(.ph) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .story blockquote {
+    margin: 2rem 0;
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--gold);
+  }
+  .story blockquote p {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-style: italic;
+    line-height: 1.3;
+  }
+
+  /* ----- Askeleet ----- */
+  .steps {
+    background: var(--surface);
+    border-block: 1px solid var(--line);
+  }
+  .steps__list {
+    display: grid;
+    gap: 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  @media (min-width: 800px) {
+    .steps__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(2rem, 5vw, 4.5rem);
+    }
+  }
+  .steps__list li {
+    text-align: center;
+  }
+  .steps__num {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    margin: 0 auto 1.25rem;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    font-family: var(--serif);
+    font-size: 1.7rem;
+    font-style: italic;
+    color: var(--gold-text);
+  }
+  .steps__list p {
+    margin: 0.6rem auto 0;
+    max-width: 22rem;
+    color: var(--ink-2);
+  }
+
+  /* ----- Blogi ----- */
+  .posts {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 800px) {
+    .posts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .post {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: clamp(1.5rem, 2.5vw, 2.25rem);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-decoration: none;
+    transition:
+      transform 0.4s var(--ease),
+      box-shadow 0.4s var(--ease),
+      border-color 0.4s;
+  }
+  .post:hover {
+    transform: translateY(-4px);
+    border-color: var(--gold);
+    box-shadow: var(--shadow);
+  }
+  .post time {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .post p {
+    margin: 0;
+    color: var(--ink-2);
+    flex: 1;
+  }
+  .post .link-arrow {
+    align-self: start;
+    margin-top: 0.5rem;
+  }
+
+  /* ----- Loppukehotus ----- */
+  .closing {
+    background:
+      radial-gradient(70% 120% at 50% 0%, var(--dark-2), transparent 70%),
+      var(--dark);
+    color: #efe7da;
+    text-align: center;
+  }
+  .closing__inner {
+    padding-block: clamp(4.5rem, 10vw, 8rem);
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+  }
+  .closing__gems {
+    display: flex;
+    gap: 0.6rem;
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+  }
+  .closing p {
+    max-width: 34rem;
+    margin: 0 0 1rem;
+    color: #cfc5b4;
+    font-size: 1.1rem;
+  }
+</style>

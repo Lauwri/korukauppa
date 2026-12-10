@@ -1,0 +1,412 @@
+# Pages CMS -sisällönhallinnan asetukset (https://pagescms.org).
+# Tämä tiedosto kertoo, mitä kenttiä muokkausnäkymässä näytetään.
+# Sisältö tallentuu tavallisina tiedostoina tähän repositorioon.
+
+media:
+  - name: kuvat
+    label: Kuvat
+    input: src/assets/uploads
+    output: /uploads
+    categories: [image]
+    rename: safe
+    maxsize: 20MB
+
+settings:
+  content:
+    merge: true
+
+content:
+  # ---------------------------------------------------------------- Korut
+  - name: products
+    label: Korut
+    type: collection
+    path: src/content/products
+    filename: '{primary}-{year}{month}{day}.md'
+    create:
+      label: Lisää uusi koru
+    view:
+      primary: title
+      fields: [title, price, status, date]
+      sort: [date, title, price]
+      search: [title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Nimi
+        type: string
+        required: true
+        description: 'Korun nimi, esimerkiksi "Korvakorut ametistia ja kirurginterästä".'
+      - name: price
+        label: Hinta (€)
+        type: number
+        required: true
+        description: 'Pelkkä numero, esimerkiksi 12 tai 12.50.'
+      - name: status
+        label: Tilanne
+        type: select
+        default: available
+        description: 'Vaihda tilaksi **Myyty**, kun koru on myyty. Myyty koru näkyy sivulla, mutta sitä ei voi tilata.'
+        options:
+          values:
+            - { value: available, label: Myynnissä }
+            - { value: reserved, label: Varattu }
+            - { value: sold, label: Myyty }
+      - name: images
+        label: Kuvat
+        type: image
+        description: 'Ensimmäinen kuva näkyy korulistassa. Kuvat pienennetään sivustolle automaattisesti, joten voit ladata ne suoraan puhelimesta.'
+        options:
+          media: kuvat
+          multiple: { max: 8 }
+          unique: true
+      - name: category
+        label: Korutyyppi
+        type: select
+        default: korvakorut
+        options:
+          values:
+            - { value: korvakorut, label: Korvakorut }
+            - { value: korvarenkaat, label: Korvarenkaat }
+            - { value: kaulakorut, label: Kaulakorut }
+            - { value: rannekorut, label: Rannekorut }
+            - { value: muut, label: Muut korut }
+      - name: stones
+        label: Kivet ja helmet
+        type: reference
+        description: 'Valitse korussa käytetyt kivet. Uuden kiven voit lisätä kohdasta **Kivet ja helmet**.'
+        options:
+          collection: stones
+          multiple: true
+          label: '{fields.name}'
+          search: name
+      - name: body
+        label: Kuvaus
+        type: rich-text
+        description: 'Kerro korusta omin sanoin: kivet, koko ja materiaalit.'
+        options:
+          media: false
+      - name: featured
+        label: Nosta etusivulle
+        type: boolean
+        default: false
+        description: 'Etusivun isot kuvat valitaan näistä koruista.'
+      - name: date
+        label: Lisätty
+        type: date
+        description: 'Uusimmat korut näytetään ensin.'
+        options:
+          format: yyyy-MM-dd
+      - name: paymentLink
+        label: Maksulinkki (valinnainen)
+        type: string
+        description: 'Stripe-maksulinkki, jos korun voi maksaa heti verkossa. Jätä tyhjäksi, jos et käytä maksulinkkejä.'
+      - name: toriId
+        label: Tori-ilmoituksen numero
+        type: string
+        hidden: true
+
+  # ------------------------------------------------------- Kivet ja helmet
+  - name: stones
+    label: Kivet ja helmet
+    type: collection
+    path: src/content/stones
+    filename: '{primary}.md'
+    create:
+      label: Lisää uusi kivi
+    view:
+      primary: name
+      fields: [name, summary, order]
+      sort: [order, name]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: name
+        label: Nimi
+        type: string
+        required: true
+      - name: color
+        label: Väri
+        type: string
+        default: '#b9a88c'
+        description: 'Kiven väri värikoodina, esimerkiksi `#7d56a6`. Koodin löydät hakemalla netistä "color picker".'
+        pattern:
+          regex: '^#[0-9a-fA-F]{6}$'
+          message: 'Kirjoita väri muodossa #7d56a6'
+      - name: summary
+        label: Lyhyt luonnehdinta
+        type: string
+        description: 'Yksi rivi, esimerkiksi "Syvä violetti kvartsi".'
+      - name: order
+        label: Järjestysnumero
+        type: number
+        default: 50
+        description: 'Pienin numero näytetään ensimmäisenä.'
+      - name: body
+        label: Kuvaus
+        type: rich-text
+        options:
+          media: false
+
+  # ----------------------------------------------------------------- Blogi
+  - name: blog
+    label: Blogi
+    type: collection
+    path: src/content/blog
+    filename: '{primary}.md'
+    create:
+      label: Kirjoita uusi blogiteksti
+    view:
+      primary: title
+      fields: [title, date, draft]
+      sort: [date, title]
+      search: [title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Otsikko
+        type: string
+        required: true
+      - name: date
+        label: Päivämäärä
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: excerpt
+        label: Tiivistelmä
+        type: text
+        description: 'Yksi tai kaksi virkettä. Näkyy blogin etusivulla.'
+      - name: cover
+        label: Kansikuva (valinnainen)
+        type: image
+        options:
+          media: kuvat
+      - name: draft
+        label: Luonnos
+        type: boolean
+        default: false
+        description: 'Luonnosta ei näytetä sivustolla.'
+      - name: body
+        label: Teksti
+        type: rich-text
+        options:
+          media: kuvat
+
+  # ----------------------------------------------------------------- Sivut
+  - name: sivut
+    label: Sivut
+    type: group
+    items:
+      - name: home
+        label: Etusivu
+        type: file
+        path: src/data/home.json
+        fields:
+          - name: hero
+            label: Yläosa
+            type: object
+            fields:
+              - { name: eyebrow, label: Pieni yläotsikko, type: string }
+              - name: title
+                label: Pääotsikko
+                type: string
+                description: 'Sana *tähtien* välissä näkyy kultaisena kursiivina.'
+              - { name: text, label: Esittelyteksti, type: text }
+              - { name: primaryLabel, label: Painikkeen teksti, type: string }
+              - { name: secondaryLabel, label: Linkin teksti, type: string }
+          - name: values
+            label: Neljä lupausta
+            type: object
+            list:
+              min: 2
+              max: 4
+              collapsible:
+                collapsed: true
+                summary: '{title}'
+            fields:
+              - { name: title, label: Otsikko, type: string }
+              - { name: text, label: Teksti, type: string }
+          - name: latest
+            label: Uusimmat korut
+            type: object
+            fields:
+              - { name: eyebrow, label: Pieni yläotsikko, type: string }
+              - { name: title, label: Otsikko, type: string }
+          - name: stones
+            label: Kivet
+            type: object
+            fields:
+              - { name: eyebrow, label: Pieni yläotsikko, type: string }
+              - { name: title, label: Otsikko, type: string }
+              - { name: text, label: Teksti, type: text }
+          - name: story
+            label: Tarina
+            type: object
+            fields:
+              - { name: eyebrow, label: Pieni yläotsikko, type: string }
+              - { name: title, label: Otsikko, type: string }
+              - { name: text, label: Teksti, type: text }
+              - { name: quote, label: Lainaus, type: text }
+              - { name: linkLabel, label: Linkin teksti, type: string }
+              - name: image
+                label: Kuva (valinnainen)
+                type: image
+                description: 'Jos kuvaa ei ole, tilalla näytetään yksi korukuvista.'
+                options:
+                  media: kuvat
+          - name: steps
+            label: Näin tilaat
+            type: object
+            fields:
+              - { name: eyebrow, label: Pieni yläotsikko, type: string }
+              - { name: title, label: Otsikko, type: string }
+              - name: items
+                label: Vaiheet
+                type: object
+                list:
+                  min: 1
+                  max: 4
+                  collapsible:
+                    collapsed: true
+                    summary: '{index}. {title}'
+                fields:
+                  - { name: title, label: Otsikko, type: string }
+                  - { name: text, label: Teksti, type: text }
+          - name: blog
+            label: Blogi
+            type: object
+            fields:
+              - { name: eyebrow, label: Pieni yläotsikko, type: string }
+              - { name: title, label: Otsikko, type: string }
+          - name: closing
+            label: Loppukehotus
+            type: object
+            fields:
+              - { name: title, label: Otsikko, type: string }
+              - { name: text, label: Teksti, type: text }
+              - { name: label, label: Painikkeen teksti, type: string }
+
+      - name: tarina
+        label: Tarina
+        type: file
+        path: src/content/pages/tarina.md
+        fields:
+          - { name: title, label: Sivun nimi, type: string, required: true }
+          - name: heading
+            label: Otsikko
+            type: string
+            description: 'Sana *tähtien* välissä näkyy kultaisena kursiivina.'
+          - { name: lead, label: Ingressi, type: text }
+          - name: image
+            label: Kuva (valinnainen)
+            type: image
+            options:
+              media: kuvat
+          - name: body
+            label: Teksti
+            type: rich-text
+            options:
+              media: kuvat
+
+      - name: toimitus
+        label: Toimitus ja palautus
+        type: file
+        path: src/content/pages/toimitus.md
+        fields:
+          - { name: title, label: Sivun nimi, type: string, required: true }
+          - name: heading
+            label: Otsikko
+            type: string
+            description: 'Sana *tähtien* välissä näkyy kultaisena kursiivina.'
+          - { name: lead, label: Ingressi, type: text }
+          - name: image
+            label: Kuva (valinnainen)
+            type: image
+            options:
+              media: kuvat
+          - name: body
+            label: Teksti
+            type: rich-text
+            options:
+              media: kuvat
+
+      - name: tietosuoja
+        label: Tietosuoja
+        type: file
+        path: src/content/pages/tietosuoja.md
+        fields:
+          - { name: title, label: Sivun nimi, type: string, required: true }
+          - name: heading
+            label: Otsikko
+            type: string
+            description: 'Sana *tähtien* välissä näkyy kultaisena kursiivina.'
+          - { name: lead, label: Ingressi, type: text }
+          - name: image
+            label: Kuva (valinnainen)
+            type: image
+            options:
+              media: kuvat
+          - name: body
+            label: Teksti
+            type: rich-text
+            options:
+              media: kuvat
+
+  # -------------------------------------------------------------- Asetukset
+  - name: settings
+    label: Kaupan asetukset
+    type: file
+    path: src/data/settings.json
+    fields:
+      - { name: name, label: Kaupan nimi, type: string, required: true }
+      - { name: tagline, label: Iskulause, type: string }
+      - name: description
+        label: Kuvaus hakukoneille
+        type: text
+        description: 'Näkyy Googlen hakutuloksissa. Yksi tai kaksi virkettä.'
+      - name: announcement
+        label: Ilmoituspalkki
+        type: string
+        description: 'Teksti sivun yläreunan tummassa palkissa. Jätä tyhjäksi, jos et halua palkkia.'
+      - name: email
+        label: Sähköpostiosoite
+        type: string
+        description: 'Näkyy sivun alaosassa. Tilaukset voi lähettää vasta, kun tämä tai lomakeavain on täytetty.'
+      - { name: instagram, label: Instagram-osoite (valinnainen), type: string }
+      - { name: facebook, label: Facebook-osoite (valinnainen), type: string }
+      - { name: footerNote, label: Alaosan teksti, type: string }
+      - name: orders
+        label: Tilaukset
+        type: object
+        fields:
+          - name: web3formsKey
+            label: Tilauslomakkeen avain (Web3Forms)
+            type: string
+            description: 'Avaimen avulla tilaukset tulevat sähköpostiisi. Katso ohje README-tiedostosta.'
+          - name: paymentInfo
+            label: Maksuohje
+            type: text
+            description: 'Näytetään ostoskorissa ja tilauksen jälkeen.'
+          - name: shipping
+            label: Toimitustavat
+            type: object
+            list:
+              min: 1
+              collapsible:
+                collapsed: true
+                summary: '{name}'
+            fields:
+              - { name: name, label: Nimi, type: string, required: true }
+              - { name: price, label: Hinta (€), type: number, default: 0 }
+              - { name: info, label: Lisätieto, type: string }
+      - name: productInfo
+        label: Tuotesivun yleiset tekstit
+        type: object
+        fields:
+          - { name: materials, label: Materiaalit, type: text }
+          - { name: shipping, label: Toimitus, type: text }
+          - { name: care, label: Hoito-ohje, type: text }

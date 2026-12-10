@@ -1,0 +1,131 @@
+---
+import '@fontsource-variable/cormorant-garamond/wght.css';
+import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+import '@fontsource-variable/jost/wght.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { settings, url, absoluteUrl } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article' | 'product';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const { title, description = settings.description, image, type = 'website', jsonLd, noindex = false } = Astro.props;
+const pageTitle = title ? `${title} | ${settings.name}` : `${settings.name} – ${settings.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+const shareImage = image ? new URL(image, Astro.site).toString() : absoluteUrl('/og.png', Astro.site);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang="fi" data-base={base}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#f7f2ea" />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" title={`${settings.name} – blogi`} href={url('/rss.xml')} />
+    <link rel="sitemap" href={url('/sitemap-index.xml')} />
+
+    <meta property="og:site_name" content={settings.name} />
+    <meta property="og:locale" content="fi_FI" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title ?? settings.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#sisalto">Siirry sisältöön</a>
+    {
+      settings.announcement && (
+        <p class="announcement">
+          <span>{settings.announcement}</span>
+        </p>
+      )
+    }
+    <Header />
+    <main id="sisalto">
+      <slot />
+    </main>
+    <Footer />
+
+    <div class="toast" data-toast role="status" aria-live="polite" hidden>
+      <span class="toast__text" data-toast-text></span>
+      <a class="toast__link" href={url('/ostoskori/')}>Katso ostoskori</a>
+    </div>
+
+    <script>
+      import '../scripts/site.ts';
+    </script>
+  </body>
+</html>
+
+<style>
+  .announcement {
+    margin: 0;
+    padding: 0.55rem var(--gutter);
+    background: var(--dark);
+    color: #e9e1d2;
+    text-align: center;
+    font-size: 0.74rem;
+    font-weight: 450;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .toast {
+    position: fixed;
+    right: clamp(1rem, 3vw, 2rem);
+    bottom: clamp(1rem, 3vw, 2rem);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    max-width: calc(100vw - 2rem);
+    padding: 1rem 1.25rem;
+    background: var(--dark);
+    color: #f3ecdf;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    font-size: 0.95rem;
+    animation: toast-in 0.4s var(--ease);
+  }
+  .toast[hidden] {
+    display: none;
+  }
+  .toast__link {
+    flex: none;
+    color: #f3ecdf;
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid var(--gold);
+    padding-bottom: 0.2rem;
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+</style>

@@ -1,0 +1,517 @@
+---
+import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Img from '../../components/Img.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { getCatalog, related, type Product } from '../../lib/catalog';
+import { thumbUrl, shareImageUrl } from '../../lib/images';
+import { settings, url, formatPrice, categoryLabel, statusLabels, absoluteUrl } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const { products } = await getCatalog();
+  return products.map((product) => ({ params: { id: product.id }, props: { product } }));
+}
+
+interface Props {
+  product: Product;
+}
+const { product } = Astro.props;
+const { products } = await getCatalog();
+const { Content } = await render(product.entry);
+
+const more = related(product, products, 4);
+const color = product.stones[0]?.color;
+const thumb = await thumbUrl(product.images[0]);
+const share = await shareImageUrl(product.images[0]);
+const zoom = await Promise.all(product.images.map((image) => getImage({ src: image, width: Math.min(1800, image.width), format: 'webp', quality: 82 })));
+
+const plain = (product.entry.body ?? '')
+  .replace(/[#*_>`]/g, '')
+  .replace(/\s+/g, ' ')
+  .trim();
+const description = plain.length > 158 ? `${plain.slice(0, 155)}…` : plain || settings.description;
+const availability = { available: 'https://schema.org/InStock', reserved: 'https://schema.org/LimitedAvailability', sold: 'https://schema.org/SoldOut' }[product.status];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: product.title,
+  description: plain,
+  image: zoom.map((z) => new URL(z.src, Astro.site).toString()),
+  category: categoryLabel(product.category),
+  material: product.stones.map((s) => s.name).join(', '),
+  brand: { '@type': 'Brand', name: settings.name },
+  offers: {
+    '@type': 'Offer',
+    url: absoluteUrl(product.path, Astro.site),
+    price: product.price.toFixed(2),
+    priceCurrency: 'EUR',
+    availability,
+    itemCondition: 'https://schema.org/NewCondition',
+  },
+};
+---
+
+<Base title={product.title} description={description} image={share || undefined} type="product" jsonLd={jsonLd}>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Murupolku">
+      <a href={url('/')}>Etusivu</a>
+      <span aria-hidden="true">/</span>
+      <a href={url('/korut/')}>Korut</a>
+      <span aria-hidden="true">/</span>
+      <a href={url(`/korut/?tyyppi=${product.category}`)}>{categoryLabel(product.category)}</a>
+    </nav>
+
+    <article class="product">
+      <div class="gallery" data-gallery>
+        <div class="gallery__stage">
+          {
+            product.images.length ? (
+              product.images.map((image, i) => (
+                <button class="gallery__slide" type="button" data-slide={i} data-zoom={zoom[i].src} hidden={i !== 0} aria-label="Suurenna kuva">
+                  <Img
+                    image={image}
+                    alt={i === 0 ? product.title : `${product.title}, kuva ${i + 1}`}
+                    eager={i === 0}
+                    widths={[480, 720, 960, 1280, 1600]}
+                    sizes="(min-width: 900px) 52vw, 100vw"
+                  />
+                </button>
+              ))
+            ) : (
+              <div class="gallery__slide gallery__slide--empty">
+                <Img alt={product.title} color={color} />
+              </div>
+            )
+          }
+          {product.status !== 'available' && <span class={`gallery__badge gallery__badge--${product.status}`}>{statusLabels[product.status]}</span>}
+        </div>
+        {
+          product.images.length > 1 && (
+            <div class="gallery__thumbs">
+              {product.images.map((image, i) => (
+                <button type="button" data-thumb={i} aria-label={`Näytä kuva ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}>
+                  <Img image={image} alt="" widths={[160, 320]} sizes="80px" />
+                </button>
+              ))}
+            </div>
+          )
+        }
+      </div>
+
+      <div class="buy">
+        <p class="eyebrow">{categoryLabel(product.category)}</p>
+        <h1 class="h2 buy__title">{product.title}</h1>
+        <p class="buy__price">{formatPrice(product.price)}</p>
+
+        {
+          product.stones.length > 0 && (
+            <ul class="buy__stones" aria-label="Kivet ja helmet">
+              {product.stones.map((s) => (
+                <li>
+                  <a href={url(`/korut/?kivi=${s.id}`)}>
+                    <span class="gem" style={`--c:${s.color}`} />
+                    {s.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+
+        <div class="buy__text prose">
+          <Content />
+        </div>
+
+        {
+          product.status === 'available' ? (
+            <div class="buy__actions">
+              <button
+                class="btn btn--block"
+                type="button"
+                data-add-to-cart
+                data-id={product.id}
+                data-title={product.title}
+                data-price={product.price}
+                data-image={thumb}
+                data-url={url(product.path)}
+                data-label-idle="Lisää ostoskoriin"
+                data-label-added="Ostoskorissa – siirry koriin"
+              >
+                <span data-label>Lisää ostoskoriin</span>
+              </button>
+              {product.paymentLink && (
+                <>
+                  <a class="btn btn--ghost btn--block" href={product.paymentLink} rel="noopener">
+                    Osta heti
+                  </a>
+                  <p class="buy__hint">Osta heti -painike vie turvalliseen verkkomaksuun (kortti tai MobilePay).</p>
+                </>
+              )}
+            </div>
+          ) : (
+            <p class="notice">
+              {product.status === 'reserved' ? 'Tämä koru on juuri nyt varattu.' : 'Tämä koru on jo löytänyt uuden kodin.'} Katso <a href={url('/korut/')}>muut korut</a> tai kysy, voisiko samanlaisen saada tilauksesta.
+            </p>
+          )
+        }
+
+        <ul class="buy__perks">
+          <li>Käsintehty Suomessa</li>
+          <li>Useampi pari samalla postimaksulla</li>
+        </ul>
+
+        <div class="details">
+          {
+            settings.productInfo.materials && (
+              <details>
+                <summary>Materiaalit</summary>
+                <p>{settings.productInfo.materials}</p>
+              </details>
+            )
+          }
+          {
+            settings.productInfo.shipping && (
+              <details>
+                <summary>Toimitus</summary>
+                <p>
+                  {settings.productInfo.shipping} <a href={url('/toimitus/')}>Lue lisää toimituksesta ja palautuksesta.</a>
+                </p>
+              </details>
+            )
+          }
+          {
+            settings.productInfo.care && (
+              <details>
+                <summary>Hoito-ohje</summary>
+                <p>{settings.productInfo.care}</p>
+              </details>
+            )
+          }
+        </div>
+      </div>
+    </article>
+  </div>
+
+  {
+    more.length > 0 && (
+      <section class="section section--tint">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Saatat pitää myös näistä</p>
+              <h2 class="h2">Samaa sukua</h2>
+            </div>
+            <a class="link-arrow" href={url('/korut/')}>
+              Kaikki korut
+            </a>
+          </div>
+          <div class="product-grid">
+            {more.map((p, i) => (
+              <ProductCard product={p} index={i} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <dialog class="lightbox" data-lightbox aria-label="Suurennettu kuva">
+    <form method="dialog">
+      <button class="lightbox__close" aria-label="Sulje">×</button>
+    </form>
+    <img alt={product.title} data-lightbox-img />
+  </dialog>
+</Base>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('[data-gallery]');
+  if (gallery) {
+    const slides = [...gallery.querySelectorAll<HTMLElement>('[data-slide]')];
+    const thumbs = [...gallery.querySelectorAll<HTMLElement>('[data-thumb]')];
+    const show = (index: number) => {
+      slides.forEach((s, i) => (s.hidden = i !== index));
+      thumbs.forEach((t, i) => (i === index ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
+    };
+    thumbs.forEach((t) => t.addEventListener('click', () => show(Number(t.dataset.thumb))));
+
+    const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+    const big = document.querySelector<HTMLImageElement>('[data-lightbox-img]');
+    slides.forEach((s) =>
+      s.addEventListener('click', () => {
+        if (!dialog || !big || !s.dataset.zoom) return;
+        big.src = s.dataset.zoom;
+        dialog.showModal();
+      }),
+    );
+    dialog?.addEventListener('click', (e) => {
+      if (e.target === dialog || e.target === big) dialog.close();
+    });
+  }
+</script>
+
+<style>
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding-block: 1.5rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .product {
+    display: grid;
+    gap: clamp(2rem, 5vw, 5rem);
+    padding-bottom: var(--section);
+  }
+  @media (min-width: 900px) {
+    .product {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    .buy {
+      position: sticky;
+      top: 6.5rem;
+    }
+  }
+
+  .gallery__stage {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--bg-2);
+    border-radius: var(--radius);
+  }
+  .gallery__slide {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+  .gallery__slide[hidden] {
+    display: none;
+  }
+  .gallery__slide--empty {
+    cursor: default;
+  }
+  .gallery__slide :global(img),
+  .gallery__slide :global(.ph) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .gallery__badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.4rem 0.9rem;
+    background: var(--surface);
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .gallery__badge--sold {
+    background: var(--dark);
+    color: #f3ecdf;
+  }
+  .gallery__thumbs {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  .gallery__thumbs button {
+    width: 5rem;
+    aspect-ratio: 4 / 5;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: var(--bg-2);
+    cursor: pointer;
+    opacity: 0.65;
+    transition:
+      opacity 0.2s,
+      border-color 0.2s;
+  }
+  .gallery__thumbs button:hover,
+  .gallery__thumbs button[aria-current='true'] {
+    opacity: 1;
+    border-color: var(--ink);
+  }
+  .gallery__thumbs :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .buy__title {
+    font-size: clamp(2rem, 3.6vw, 3rem);
+  }
+  .buy__price {
+    margin: 1.1rem 0 0;
+    font-family: var(--serif);
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .buy__stones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .buy__stones a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.95rem 0.4rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 0.92rem;
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+  .buy__stones a:hover {
+    border-color: var(--gold);
+  }
+  .buy__stones .gem {
+    font-size: 1.2rem;
+  }
+  .buy__text {
+    margin-top: 1.75rem;
+    font-size: 1.08rem;
+    color: var(--ink-2);
+  }
+  .buy__actions {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .buy__actions :global([data-state='added']) {
+    --btn-bg: var(--dark);
+  }
+  .buy__hint {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-2);
+    text-align: center;
+  }
+  .notice {
+    margin-top: 2rem;
+  }
+  .buy__perks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+  }
+  .buy__perks li::before {
+    content: '';
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-right: 0.6rem;
+    border-radius: 50%;
+    background: var(--gold);
+    vertical-align: 0.1em;
+  }
+
+  .details {
+    margin-top: 2.25rem;
+    border-top: 1px solid var(--line);
+  }
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 0;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    font-size: 1.3rem;
+    font-weight: 300;
+    letter-spacing: 0;
+    line-height: 1;
+    transition: transform 0.3s var(--ease);
+  }
+  details[open] summary::after {
+    transform: rotate(45deg);
+  }
+  details p {
+    margin: 0 0 1.25rem;
+    color: var(--ink-2);
+    font-size: 1rem;
+  }
+  details a {
+    color: var(--accent);
+  }
+
+  .lightbox {
+    max-width: min(96vw, 1100px);
+    max-height: 96vh;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .lightbox::backdrop {
+    background: rgb(23 34 31 / 0.82);
+    backdrop-filter: blur(4px);
+  }
+  .lightbox img {
+    display: block;
+    max-width: 100%;
+    max-height: 96vh;
+    margin: auto;
+    cursor: zoom-out;
+  }
+  .lightbox__close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+</style>

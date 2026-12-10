@@ -1,0 +1,128 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Img from '../../components/Img.astro';
+import { resolveImage, enhanceHtml, shareImageUrl } from '../../lib/images';
+import { url, formatDate, settings, absoluteUrl } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  return posts.map((post, i) => ({
+    params: { id: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const cover = resolveImage(post.data.cover);
+const share = await shareImageUrl(cover);
+const html = await enhanceHtml(post.rendered?.html ?? '');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.excerpt,
+  datePublished: post.data.date.toISOString(),
+  author: { '@type': 'Organization', name: settings.name },
+  mainEntityOfPage: absoluteUrl(`/blogi/${post.id}/`, Astro.site),
+};
+---
+
+<Base title={post.data.title} description={post.data.excerpt || undefined} image={share || undefined} type="article" jsonLd={jsonLd}>
+  <article>
+    <header class="head">
+      <div class="wrap wrap--narrow">
+        <p class="eyebrow eyebrow--center">
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        </p>
+        <h1 class="h1">{post.data.title}</h1>
+        {post.data.excerpt && <p class="lead">{post.data.excerpt}</p>}
+      </div>
+    </header>
+    {
+      cover && (
+        <div class="wrap figure">
+          <Img image={cover} alt="" eager widths={[640, 960, 1280, 1600]} sizes="(min-width: 1240px) 1240px, 100vw" />
+        </div>
+      )
+    }
+    <div class="wrap wrap--narrow prose" set:html={html} />
+  </article>
+
+  <nav class="wrap wrap--narrow pager" aria-label="Muut kirjoitukset">
+    {
+      older ? (
+        <a href={url(`/blogi/${older.id}/`)}>
+          <small>Edellinen</small>
+          <span>{older.data.title}</span>
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      newer ? (
+        <a class="pager__next" href={url(`/blogi/${newer.id}/`)}>
+          <small>Seuraava</small>
+          <span>{newer.data.title}</span>
+        </a>
+      ) : (
+        <a class="pager__next" href={url('/blogi/')}>
+          <small>Blogi</small>
+          <span>Kaikki kirjoitukset</span>
+        </a>
+      )
+    }
+  </nav>
+</Base>
+
+<style>
+  .head {
+    padding-block: clamp(3rem, 7vw, 6rem) clamp(2rem, 4vw, 3rem);
+    text-align: center;
+  }
+  .head .lead {
+    margin: 1.5rem auto 0;
+  }
+  .figure {
+    margin-bottom: clamp(2rem, 5vw, 4rem);
+  }
+  .figure :global(img) {
+    width: 100%;
+    max-height: 70vh;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-block: 2rem var(--section);
+    border-top: 1px solid var(--line);
+  }
+  .pager a {
+    display: grid;
+    gap: 0.35rem;
+    text-decoration: none;
+  }
+  .pager small {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .pager span {
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+  .pager a:hover span {
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+  }
+  .pager__next {
+    text-align: right;
+  }
+</style>

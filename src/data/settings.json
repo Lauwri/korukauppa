@@ -1,0 +1,31 @@
+{
+  "name": "Kivenkajo",
+  "tagline": "Käsintehtyjä korvakoruja aidoista korukivistä",
+  "description": "Kivenkajo on pieni suomalainen korupaja. Jokainen korvakorupari tehdään käsin aidoista korukivistä, tsekkiläisistä lasihelmistä ja kirurginteräksestä.",
+  "announcement": "Yhdistetty postitus: useampi pari samalla postimaksulla",
+  "email": "",
+  "instagram": "",
+  "facebook": "",
+  "footerNote": "Käsintehty Suomessa, yksi pari kerrallaan.",
+  "orders": {
+    "web3formsKey": "",
+    "paymentInfo": "Saat sähköpostiisi tilausvahvistuksen ja maksuohjeet yleensä vuorokauden kuluessa. Maksaa voit MobilePaylla tai tilisiirrolla. Korut lähtevät postiin, kun maksu on perillä.",
+    "shipping": [
+      {
+        "name": "Kirje postitse",
+        "price": 3,
+        "info": "Postin kirjeenä kotiin, perillä yleensä 2–4 arkipäivässä."
+      },
+      {
+        "name": "Nouto",
+        "price": 0,
+        "info": "Noutopaikka ja -aika sovitaan viestillä."
+      }
+    ]
+  },
+  "productInfo": {
+    "materials": "Korujen metalliosat ovat kirurginterästä, joka on kestävä ja helppohoitoinen materiaali. Kivet ovat aitoja korukiviä ja lasihelmet laadukasta tsekkiläistä lasia. Koska korukivet ovat luonnonmateriaalia, jokaisen kiven sävy ja kuviointi on hieman erilainen.",
+    "shipping": "Korut pakataan huolella ja lähetetään Postin kirjeenä. Useampi pari kulkee samalla postimaksulla. Toimitustavan valitset ostoskorissa.",
+    "care": "Riisu korut ennen suihkua, saunaa ja uintia. Vältä hajuvettä, hiuslakkaa ja voiteita korujen lähellä. Säilytä korut kuivassa, mieluiten omassa pussissaan tai rasiassaan, ja pyyhi ne tarvittaessa pehmeällä liinalla."
+  }
+}

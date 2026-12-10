@@ -1,0 +1,71 @@
+{
+  "hero": {
+    "eyebrow": "Käsintehty Suomessa",
+    "title": "Korvakoruja, joissa *kivi* saa loistaa",
+    "text": "Kuukiveä, ametistia, granaattia ja ruusukvartsia. Jokainen pari syntyy käsin aidoista korukivistä, tsekkiläisestä lasista ja kirurginteräksestä.",
+    "primaryLabel": "Tutustu koruihin",
+    "secondaryLabel": "Lue tarina"
+  },
+  "values": [
+    {
+      "title": "Käsintehty Suomessa",
+      "text": "Jokainen pari kootaan käsin, helmi kerrallaan."
+    },
+    {
+      "title": "Aidot korukivet",
+      "text": "Luonnonkiviä, joissa jokaisessa on oma sävynsä."
+    },
+    {
+      "title": "Kirurginteräs",
+      "text": "Koukut ja renkaat kestävää kirurginterästä."
+    },
+    {
+      "title": "Yhdistetty postitus",
+      "text": "Useampi pari samalla postimaksulla."
+    }
+  ],
+  "latest": {
+    "eyebrow": "Uutta pajalta",
+    "title": "Uusimmat korut"
+  },
+  "stones": {
+    "eyebrow": "Kivet ja helmet",
+    "title": "Valitse kivesi",
+    "text": "Kullakin kivellä on oma värinsä ja luonteensa. Valitse suosikkisi ja katso, millaisia koruja siitä on syntynyt."
+  },
+  "story": {
+    "eyebrow": "Tarina",
+    "title": "Pieni paja, tarkat kädet",
+    "text": "Kivenkajon korut eivät tule liukuhihnalta. Jokainen kivi valitaan, jokainen helmi pujotetaan ja jokainen lenkki taivutetaan käsin. Siksi kahta täysin samanlaista paria ei ole.",
+    "quote": "Kaunein koru on se, jota tulee käytettyä. Arkeen, juhlaan, lahjaksi.",
+    "linkLabel": "Lue koko tarina",
+    "image": ""
+  },
+  "steps": {
+    "eyebrow": "Näin tilaat",
+    "title": "Kolme askelta korurasiaasi",
+    "items": [
+      {
+        "title": "Valitse korut",
+        "text": "Lisää mieluisat parit ostoskoriin. Useampi pari kulkee samalla postimaksulla."
+      },
+      {
+        "title": "Lähetä tilaus",
+        "text": "Täytä yhteystietosi ja valitse toimitustapa. Saat vahvistuksen ja maksuohjeet sähköpostiisi."
+      },
+      {
+        "title": "Odota postia",
+        "text": "Korut pakataan huolella ja lähtevät matkaan, kun maksu on perillä."
+      }
+    ]
+  },
+  "blog": {
+    "eyebrow": "Blogi",
+    "title": "Pajalta kuuluu"
+  },
+  "closing": {
+    "title": "Etsitkö lahjaa?",
+    "text": "Käsintehty korvakorupari on henkilökohtainen lahja, joka mahtuu kirjekuoreen. Katso koko valikoima ja löydä se oikea kivi.",
+    "label": "Selaa kaikkia koruja"
+  }
+}

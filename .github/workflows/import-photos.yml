@@ -1,0 +1,35 @@
+# Kertakäyttöinen: hakee tori.fi-ilmoitusten valokuvat kansioon src/assets/uploads/tori.
+# Käynnistä käsin: Actions → "Hae korukuvat torista" → Run workflow.
+# Kun kuvat on haettu, tämän tiedoston ja scripts/import-tori-photos.mjs:n voi poistaa.
+name: Hae korukuvat torista
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Asenna kuvankäsittely
+        run: npm install --no-save --no-audit --no-fund sharp
+      - name: Hae kuvat
+        run: node scripts/import-tori-photos.mjs
+      - name: Tallenna kuvat repositorioon
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/assets/uploads
+          if git diff --cached --quiet; then
+            echo "Ei uusia kuvia."
+          else
+            git commit -m "Lisää korukuvat tori.fi-ilmoituksista"
+            git push
+            gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}"
+          fi

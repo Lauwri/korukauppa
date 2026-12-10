@@ -1,0 +1,111 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Img from '../../components/Img.astro';
+import { resolveImage } from '../../lib/images';
+import { url, formatDate, settings } from '../../lib/site';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<Base title="Blogi" description={`${settings.name}n blogi: uusia koruja, kiviä ja vinkkejä korujen hoitoon.`}>
+  <section class="head">
+    <div class="wrap">
+      <p class="eyebrow">Blogi</p>
+      <h1 class="h1">Pajalta kuuluu</h1>
+      <p class="lead">Uusia koruja, tarinoita kivistä ja vinkkejä korujen hoitoon.</p>
+    </div>
+  </section>
+
+  <div class="wrap posts">
+    {
+      posts.map((post, i) => {
+        const cover = resolveImage(post.data.cover);
+        return (
+          <a class:list={['post', { 'post--cover': cover }]} href={url(`/blogi/${post.id}/`)} data-reveal style={`--i:${i % 3}`}>
+            {cover && (
+              <div class="post__media">
+                <Img image={cover} alt="" sizes="(min-width: 800px) 33vw, 100vw" />
+              </div>
+            )}
+            <div class="post__body">
+              <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+              <h2 class="h3">{post.data.title}</h2>
+              <p>{post.data.excerpt}</p>
+              <span class="link-arrow">Lue lisää</span>
+            </div>
+          </a>
+        );
+      })
+    }
+    {posts.length === 0 && <p class="lead">Ensimmäinen kirjoitus ilmestyy pian.</p>}
+  </div>
+</Base>
+
+<style>
+  .head {
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem);
+  }
+  .head .lead {
+    margin-top: 1.25rem;
+  }
+  .posts {
+    display: grid;
+    gap: 1.5rem;
+    padding-bottom: var(--section);
+  }
+  @media (min-width: 800px) {
+    .posts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .post {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-decoration: none;
+    transition:
+      transform 0.4s var(--ease),
+      box-shadow 0.4s var(--ease),
+      border-color 0.4s;
+  }
+  .post:hover {
+    transform: translateY(-4px);
+    border-color: var(--gold);
+    box-shadow: var(--shadow);
+  }
+  .post__media {
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+  }
+  .post__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .post__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex: 1;
+    padding: clamp(1.5rem, 2.5vw, 2.25rem);
+  }
+  .post time {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .post p {
+    margin: 0;
+    flex: 1;
+    color: var(--ink-2);
+  }
+  .post .link-arrow {
+    align-self: start;
+    margin-top: 0.5rem;
+  }
+</style>

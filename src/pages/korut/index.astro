@@ -1,0 +1,280 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { getCatalog, availableFirst } from '../../lib/catalog';
+import { categoryLabel, settings } from '../../lib/site';
+
+const { products, stones } = await getCatalog();
+const list = availableFirst(products);
+const categories = [...new Set(products.map((p) => p.category))];
+const usedStones = stones.filter((s) => products.some((p) => p.stoneIds.includes(s.id)));
+---
+
+<Base title="Korut" description={`Kaikki ${settings.name}n käsintehdyt korut. Rajaa valikoimaa kiven tai korutyypin mukaan.`}>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Valikoima</p>
+      <h1 class="h1">Kaikki korut</h1>
+      <p class="lead">Jokainen pari on tehty käsin, ja useimpia on vain yksi. Rajaa valikoimaa kiven tai korutyypin mukaan.</p>
+    </div>
+  </section>
+
+  <section class="wrap shop">
+    <form class="filters" data-filters aria-label="Rajaa koruja">
+      <fieldset class="filters__group">
+        <legend>Tyyppi</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="tyyppi" value="" checked /><span>Kaikki</span></label>
+          {
+            categories.map((c) => (
+              <label class="chip">
+                <input type="radio" name="tyyppi" value={c} />
+                <span>{categoryLabel(c)}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="filters__group">
+        <legend>Kivi</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="kivi" value="" checked /><span>Kaikki</span></label>
+          {
+            usedStones.map((s) => (
+              <label class="chip chip--gem">
+                <input type="radio" name="kivi" value={s.id} />
+                <span>
+                  <i class="gem" style={`--c:${s.color}`} />
+                  {s.name}
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <div class="filters__bar">
+        <p class="filters__count" aria-live="polite"><span data-count>{list.length}</span> korua</p>
+        <label class="sort">
+          <span>Järjestys</span>
+          <select name="jarjestys">
+            <option value="">Uusimmat ensin</option>
+            <option value="halvin">Edullisin ensin</option>
+            <option value="kallein">Kallein ensin</option>
+          </select>
+        </label>
+      </div>
+    </form>
+
+    <div class="product-grid" data-grid>
+      {list.map((p, i) => <ProductCard product={p} index={i} eager={i < 4} />)}
+    </div>
+
+    <div class="empty" data-empty hidden>
+      <p class="h3">Tällä rajauksella ei löytynyt koruja.</p>
+      <p><button class="btn btn--ghost" type="button" data-reset>Näytä kaikki korut</button></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  const grid = document.querySelector<HTMLElement>('[data-grid]');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+  const countEl = document.querySelector<HTMLElement>('[data-count]');
+
+  if (form && grid) {
+    const cards = [...grid.querySelectorAll<HTMLElement>('[data-product]')];
+    const original = new Map(cards.map((c, i) => [c, i]));
+    const rank: Record<string, number> = { available: 0, reserved: 1, sold: 2 };
+
+    const setRadio = (name: string, value: string) => {
+      const input = form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(value)}"]`);
+      if (input) input.checked = true;
+    };
+
+    const apply = (updateUrl = true) => {
+      const data = new FormData(form);
+      const type = String(data.get('tyyppi') ?? '');
+      const stone = String(data.get('kivi') ?? '');
+      const sort = String(data.get('jarjestys') ?? '');
+
+      let visible = 0;
+      for (const card of cards) {
+        const ok = (!type || card.dataset.category === type) && (!stone || (card.dataset.stones ?? '').split(' ').includes(stone));
+        card.hidden = !ok;
+        if (ok) {
+          visible += 1;
+          card.classList.add('is-in');
+        }
+      }
+
+      const sorted = [...cards].sort((a, b) => {
+        const byStatus = rank[a.dataset.status ?? 'available'] - rank[b.dataset.status ?? 'available'];
+        if (byStatus) return byStatus;
+        if (sort === 'halvin') return Number(a.dataset.price) - Number(b.dataset.price);
+        if (sort === 'kallein') return Number(b.dataset.price) - Number(a.dataset.price);
+        return (original.get(a) ?? 0) - (original.get(b) ?? 0);
+      });
+      sorted.forEach((c) => grid.appendChild(c));
+
+      if (countEl) countEl.textContent = String(visible);
+      if (empty) empty.hidden = visible > 0;
+
+      if (updateUrl) {
+        const params = new URLSearchParams();
+        if (type) params.set('tyyppi', type);
+        if (stone) params.set('kivi', stone);
+        if (sort) params.set('jarjestys', sort);
+        const q = params.toString();
+        history.replaceState(null, '', q ? `?${q}` : location.pathname);
+      }
+    };
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('tyyppi')) setRadio('tyyppi', params.get('tyyppi')!);
+    if (params.get('kivi')) setRadio('kivi', params.get('kivi')!);
+    const sortSelect = form.querySelector<HTMLSelectElement>('select[name="jarjestys"]');
+    if (sortSelect && params.get('jarjestys')) sortSelect.value = params.get('jarjestys')!;
+
+    form.addEventListener('change', () => apply());
+    form.addEventListener('submit', (e) => e.preventDefault());
+    document.querySelector('[data-reset]')?.addEventListener('click', () => {
+      form.reset();
+      apply();
+    });
+    apply(false);
+  }
+</script>
+
+<style>
+  .page-head {
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .page-head .lead {
+    margin-top: 1.25rem;
+  }
+  .shop {
+    padding-bottom: var(--section);
+  }
+  .filters {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    padding-block: 1.5rem 1.1rem;
+    border-block: 1px solid var(--line);
+  }
+  .filters__group {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  @media (min-width: 760px) {
+    .filters__group {
+      grid-template-columns: 5.5rem 1fr;
+      align-items: baseline;
+    }
+  }
+  .filters legend {
+    float: left;
+    padding: 0;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 0.92rem;
+    line-height: 1.3;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .chip--gem span {
+    padding-left: 0.55rem;
+  }
+  .chip .gem {
+    font-size: 1.15rem;
+  }
+  .chip span:hover {
+    border-color: var(--ink-3);
+  }
+  .chip input:checked + span {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .filters__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .filters__count {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-style: italic;
+  }
+  .sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .sort select {
+    padding: 0.5rem 2.2rem 0.5rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23201b17' stroke-width='1.4'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E")
+      no-repeat right 0.9rem center;
+    appearance: none;
+    font-size: 0.92rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .empty {
+    padding-block: 4rem;
+    text-align: center;
+  }
+  [data-product][hidden] {
+    display: none;
+  }
+</style>

@@ -1,0 +1,158 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Img from '../../components/Img.astro';
+import { getCatalog } from '../../lib/catalog';
+import { url, settings } from '../../lib/site';
+
+const { stones, products } = await getCatalog();
+const items = await Promise.all(
+  stones.map(async (stone) => {
+    const { Content } = await render(stone.entry);
+    const examples = products.filter((p) => p.status !== 'sold' && p.stoneIds.includes(stone.id)).slice(0, 3);
+    return { stone, Content, examples };
+  }),
+);
+---
+
+<Base title="Kivet ja helmet" description={`Kuukivi, ametisti, granaatti, ruusukvartsi ja muut kivet, joista ${settings.name}n korut tehdään.`}>
+  <section class="head">
+    <div class="wrap">
+      <p class="eyebrow">Kivet ja helmet</p>
+      <h1 class="h1">Jokaisella kivellä on <em>oma luonteensa</em></h1>
+      <p class="lead">Korukivet ovat luonnon muovaamia, joten jokainen helmi on hieman erilainen. Tässä ovat kivet ja helmet, joista korut syntyvät.</p>
+      <ul class="index" aria-label="Kivet">
+        {
+          stones.map((s) => (
+            <li>
+              <a href={`#${s.id}`}>
+                <span class="gem" style={`--c:${s.color}`} />
+                {s.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <div class="wrap list">
+    {
+      items.map(({ stone, Content, examples }) => (
+        <section class="stone" id={stone.id} data-reveal>
+          <div class="stone__gem">
+            <span class="gem" style={`--c:${stone.color}`} />
+          </div>
+          <div class="stone__text">
+            <h2 class="h2">{stone.name}</h2>
+            {stone.summary && <p class="stone__summary">{stone.summary}</p>}
+            <div class="prose">
+              <Content />
+            </div>
+            {stone.count > 0 ? (
+              <a class="link-arrow" href={url(`/korut/?kivi=${stone.id}`)}>
+                {stone.count === 1 ? 'Katso koru' : `Katso ${stone.count} korua`}
+              </a>
+            ) : (
+              <p class="muted">Tästä kivestä ei juuri nyt ole koruja myynnissä.</p>
+            )}
+          </div>
+          <div class="stone__examples">
+            {examples.map((p) => (
+              <a href={url(p.path)} title={p.title}>
+                <Img image={p.images[0]} alt={p.title} color={stone.color} widths={[240, 480]} sizes="(min-width: 900px) 12vw, 30vw" />
+              </a>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .head {
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem);
+  }
+  .head .lead {
+    margin-top: 1.25rem;
+  }
+  .index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 2.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .index a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.95rem 0.4rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 0.92rem;
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+  .index a:hover {
+    border-color: var(--gold);
+  }
+  .index .gem {
+    font-size: 1.2rem;
+  }
+  .list {
+    padding-bottom: var(--section);
+  }
+  .stone {
+    display: grid;
+    gap: 1.5rem 3rem;
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 900px) {
+    .stone {
+      grid-template-columns: 9rem minmax(0, 1fr) minmax(0, 0.8fr);
+      align-items: start;
+    }
+  }
+  .stone__gem .gem {
+    font-size: clamp(5rem, 9vw, 7.5rem);
+  }
+  .stone__summary {
+    margin: 0.5rem 0 1.25rem;
+    font-family: var(--serif);
+    font-size: 1.45rem;
+    font-style: italic;
+    color: var(--gold-text);
+  }
+  .stone__text .prose {
+    margin-bottom: 1.5rem;
+    color: var(--ink-2);
+    font-size: 1.06rem;
+  }
+  .stone__examples {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .stone__examples a {
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--bg-2);
+  }
+  .stone__examples :global(img),
+  .stone__examples :global(.ph) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease);
+  }
+  .stone__examples a:hover :global(img) {
+    transform: scale(1.06);
+  }
+</style>

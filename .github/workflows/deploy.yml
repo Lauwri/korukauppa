@@ -1,0 +1,54 @@
+# Rakentaa sivuston ja julkaisee sen GitHub Pagesiin aina, kun main-haaraan tulee muutos
+# (esimerkiksi kun sisällönhallinnassa painetaan Tallenna).
+name: Julkaise sivusto
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hae koodi
+        uses: actions/checkout@v7
+
+      - name: Selvitä sivuston osoite
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Toimii sekä osoitteessa käyttäjä.github.io/korukauppa että omalla verkkotunnuksella.
+          url="$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '.html_url' 2>/dev/null || true)"
+          if [ -z "$url" ]; then
+            owner="$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+            url="https://${owner}.github.io/${GITHUB_REPOSITORY#*/}/"
+          fi
+          origin="$(echo "$url" | sed -E 's#^(https?://[^/]+).*#\1#')"
+          path="$(echo "$url" | sed -E 's#^https?://[^/]+##; s#/+$##')"
+          echo "SITE_URL=${origin}" >> "$GITHUB_ENV"
+          echo "BASE_PATH=${path}" >> "$GITHUB_ENV"
+          echo "Sivusto: ${origin}${path}/"
+
+      - name: Rakenna sivusto
+        uses: withastro/action@v6
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Julkaise
+        id: deployment
+        uses: actions/deploy-pages@v5

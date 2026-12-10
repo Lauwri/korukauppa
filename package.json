@@ -1,0 +1,23 @@
+{
+  "name": "korukauppa",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kivenkajo – käsintehtyjen korujen verkkokauppa",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "import:photos": "node scripts/import-tori-photos.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/cormorant-garamond": "^5.3.1",
+    "@fontsource-variable/jost": "^5.3.1",
+    "astro": "^7.5.0"
+  }
+}

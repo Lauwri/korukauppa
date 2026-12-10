@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import { settings, url } from '../lib/site';
+---
+
+<Base title="Kiitos tilauksesta" noindex>
+  <section class="wrap wrap--narrow thanks">
+    <span class="gem" style="--c:#7d56a6"></span>
+    <p class="eyebrow eyebrow--center">Tilaus lähetetty</p>
+    <h1 class="h1">Kiitos<span data-name></span>!</h1>
+    <p class="lead">Tilauksesi on perillä. {settings.orders.paymentInfo}</p>
+
+    <div class="receipt" data-receipt hidden>
+      <h2 class="h3">Tilauksesi</h2>
+      <ul data-lines></ul>
+      <p class="receipt__total"><span>Yhteensä</span><strong data-total></strong></p>
+    </div>
+
+    <p><a class="btn btn--ghost" href={url('/korut/')}>Takaisin koruihin</a></p>
+  </section>
+</Base>
+
+<script>
+  import { formatEuro } from '../scripts/cart';
+
+  try {
+    const raw = sessionStorage.getItem('kivenkajo-tilaus');
+    if (raw) {
+      const order = JSON.parse(raw) as {
+        name: string;
+        items: { title: string; price: number }[];
+        shipping: { name: string; price: number } | null;
+        total: number;
+      };
+      const first = order.name?.split(' ')[0];
+      if (first) document.querySelector('[data-name]')!.textContent = `, ${first}`;
+      const lines = document.querySelector<HTMLElement>('[data-lines]')!;
+      const add = (label: string, price: string) => {
+        const li = document.createElement('li');
+        const a = document.createElement('span');
+        const b = document.createElement('span');
+        a.textContent = label;
+        b.textContent = price;
+        li.append(a, b);
+        lines.appendChild(li);
+      };
+      order.items.forEach((i) => add(i.title, formatEuro(i.price)));
+      if (order.shipping) add(`Toimitus: ${order.shipping.name}`, order.shipping.price > 0 ? formatEuro(order.shipping.price) : 'Maksuton');
+      document.querySelector('[data-total]')!.textContent = formatEuro(order.total);
+      document.querySelector<HTMLElement>('[data-receipt]')!.hidden = false;
+    }
+  } catch {
+    /* näytetään pelkkä kiitos */
+  }
+</script>
+
+<style>
+  .thanks {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding-block: clamp(3.5rem, 10vw, 8rem);
+    text-align: center;
+  }
+  .thanks .gem {
+    font-size: 4.5rem;
+    margin-bottom: 1rem;
+  }
+  .receipt {
+    width: 100%;
+    margin-block: 1.5rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-align: left;
+  }
+  .receipt[hidden] {
+    display: none;
+  }
+  .receipt ul {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .receipt :global(li) {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .receipt :global(li span:last-child) {
+    white-space: nowrap;
+  }
+  .receipt__total {
+    display: flex;
+    justify-content: space-between;
+    margin: 1rem 0 0;
+    font-family: var(--serif);
+    font-size: 1.6rem;
+  }
+  .receipt__total strong {
+    font-weight: 500;
+  }
+</style>
