@@ -16,8 +16,12 @@ interface Props {
   /** Koko suhteessa kehyksen leveyteen. 1 = sama kuin alkuperäisessä kehyskuvassa. */
   scale?: number;
   sizes?: string;
+  /** Kiinteä leveys (CSS-arvo), kun koriste on osion eikä kuvan kulmassa. Ohittaa scale-arvon. */
+  width?: string;
+  /** Kuinka paljon koriste ulottuu reunan yli (CSS-arvo). Oletus 4–6 %. */
+  out?: string;
 }
-const { seed, place, scale = 1.3, sizes = '(min-width: 1080px) 14vw, (min-width: 720px) 18vw, 28vw' } = Astro.props;
+const { seed, place, scale = 1.3, sizes = '(min-width: 1080px) 14vw, (min-width: 720px) 18vw, 28vw', width: fixed, out } = Astro.props;
 
 const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/art/pieces/*.webp', { eager: true });
 const piece = (name: string) => files[`/src/assets/art/pieces/${name}.webp`].default;
@@ -37,7 +41,7 @@ const where = place ?? places[h % places.length];
 const [name, mirrored] = options[where][(h >>> 5) % options[where].length];
 const image = piece(name);
 // Kehyskuvat ovat noin 1250 pikseliä leveitä: pala saa saman osuuden kehyksen leveydestä.
-const width = ((image.width / 1250) * scale * 100).toFixed(1);
+const width = fixed ?? `${((image.width / 1250) * scale * 100).toFixed(1)}%`;
 const widths = [240, 400, image.width].filter((w, i, all) => w <= image.width && all.indexOf(w) === i);
 ---
 
@@ -52,7 +56,7 @@ const widths = [240, 400, image.width].filter((w, i, all) => w <= image.width &&
   decoding="async"
   aria-hidden="true"
   class={`sprig sprig--${where}${mirrored ? ' sprig--mirror' : ''}`}
-  style={`--w:${width}%`}
+  style={`--w:${width}${out ? `;--out:${out}` : ''}`}
 />
 
 <style>

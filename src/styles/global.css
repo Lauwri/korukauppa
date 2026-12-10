@@ -14,7 +14,7 @@
   --tint: #eae0db;
   --tint-veil: rgb(120 92 86 / 0.09); /* sama sävy läpikuultavana, jotta taustan maisema näkyy läpi */
   /* Harso: sisällön alla oleva läpikuultava pohjaväri, joka pitää tekstin luettavana maiseman päällä. */
-  --veil: rgb(var(--bg-rgb) / 0.78);
+  --veil: rgb(var(--bg-rgb) / 0.8);
   --surface: #fffdfa;
   --ink: #1d1a17;
   --ink-2: #625a51;
@@ -73,7 +73,7 @@ body {
 main {
   flex: 1;
   /* Sivun yläosassa maisema näkyy selvemmin, alempana harso vahvistuu. */
-  background: linear-gradient(to bottom, rgb(var(--bg-rgb) / var(--veil-top, 0.5)), var(--veil) var(--veil-ramp, 26rem));
+  background: linear-gradient(to bottom, rgb(var(--bg-rgb) / var(--veil-top, 0.6)), var(--veil) var(--veil-ramp, 26rem));
   /* Kuvien kulmakoristeet saavat ulottua kuvan yli, mutta eivät levennä sivua. */
   overflow-x: clip;
 }
@@ -205,7 +205,13 @@ textarea {
   padding-block: var(--section);
 }
 .section--tint {
+  position: relative;
   background: var(--tint-veil);
+}
+/* Osion kulmakoristeet jäävät sisällön taakse. */
+.section--tint > .wrap {
+  position: relative;
+  z-index: 2;
 }
 
 .section-head {
@@ -223,6 +229,17 @@ textarea {
 
 .page-head {
   padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem);
+}
+/* Hopeinen tähtinauha sivun otsikon alla (pala kehyskuvasta). */
+.page-head > .wrap::after,
+.page-head.wrap::after {
+  content: '';
+  display: block;
+  width: min(13rem, 60%);
+  aspect-ratio: 378 / 97;
+  margin-top: 1.5rem;
+  margin-left: -1.25rem;
+  background: url('../assets/art/pieces/nauha.webp') left center / contain no-repeat;
 }
 .page-head p {
   margin: 1.25rem 0 0;
