@@ -1,11 +1,19 @@
 ---
 // Sivun tausta: hopeinen talvimaisema (poro, kuuset, tähdet ja lehtiköynnökset).
 // Pystykuva puhelimille ja pystyasennossa oleville näytöille, vaakakuva leveille näytöille.
-// Kuva pysyy ikkunassa paikallaan ja sisältö liukuu sen yli. src/scripts/scenery.ts siirtää
-// kuvaa hitaasti vierityksen mukana (parallaksi), ellei liikettä ole laitteen asetuksissa vähennetty.
+//
+// Ensin näytetään alkuperäinen kuva sellaisenaan. Kun liike on sallittu, src/scripts/scenery.ts
+// ottaa käyttöön kerrokset (scripts/make-layers.py on leikannut ne samasta kuvasta): tausta,
+// tähdet, kuuset ja poro sekä etualan lehdet. Ne liikkuvat vierittäessä kukin omaa vauhtiaan,
+// tähdet tuikkivat ja lehdet huojuvat hiljaa. Paikallaan ollessaan kerrokset näyttävät täsmälleen
+// samalta kuin alkuperäinen kuva.
 import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import wide from '../assets/art/originals/maisema-vaaka.png';
 import tall from '../assets/art/originals/maisema-pysty.png';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/art/layers/*.webp', { eager: true });
+const layerFile = (shape: 'vaaka' | 'pysty', name: string) => files[`/src/assets/art/layers/${shape}-${name}.webp`].default;
 
 const set = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp') =>
   (await getImage({ src, widths, format, quality: format === 'avif' ? 62 : 80 })).srcSet.attribute;
@@ -14,16 +22,46 @@ const wideWidths = [960, 1672];
 const tallWidths = [640, 941];
 const fallback = await getImage({ src: wide, width: 1672, format: 'jpg', quality: 80 });
 const portrait = '(max-aspect-ratio: 1/1)';
+
+// Kerrokset takaa eteen. speed: kuinka suuren osan matkasta kerros kulkee (etuala eniten).
+const layers = await Promise.all(
+  [
+    { name: 'tausta', speed: 0.5 },
+    { name: 'tahdet', speed: 0.36 },
+    { name: 'keski', speed: 0.76 },
+    { name: 'etu', speed: 1 },
+  ].map(async (layer) => ({
+    ...layer,
+    tallAvif: await set(layerFile('pysty', layer.name), tallWidths, 'avif'),
+    tallWebp: await set(layerFile('pysty', layer.name), tallWidths, 'webp'),
+    wideAvif: await set(layerFile('vaaka', layer.name), wideWidths, 'avif'),
+    wideWebp: await set(layerFile('vaaka', layer.name), wideWidths, 'webp'),
+    fallback: (await getImage({ src: layerFile('vaaka', layer.name), width: 1672, format: 'webp', quality: 80 })).src,
+  })),
+);
 ---
 
 <div class="backdrop" aria-hidden="true" data-backdrop>
-  <picture>
+  <picture class="flat">
     <source media={portrait} type="image/avif" srcset={await set(tall, tallWidths, 'avif')} sizes="150vw" />
     <source media={portrait} type="image/webp" srcset={await set(tall, tallWidths, 'webp')} sizes="150vw" />
     <source type="image/avif" srcset={await set(wide, wideWidths, 'avif')} sizes="115vw" />
     <source type="image/webp" srcset={await set(wide, wideWidths, 'webp')} sizes="115vw" />
-    <img src={fallback.src} alt="" width="1672" height="941" decoding="async" fetchpriority="high" data-layer="1" />
+    <img src={fallback.src} alt="" width="1672" height="941" decoding="async" fetchpriority="high" data-layer="0.76" />
   </picture>
+  <template data-layers>
+    {
+      layers.map((layer) => (
+        <picture class={`layer layer--${layer.name}`}>
+          <source media={portrait} type="image/avif" srcset={layer.tallAvif} sizes="150vw" />
+          <source media={portrait} type="image/webp" srcset={layer.tallWebp} sizes="150vw" />
+          <source type="image/avif" srcset={layer.wideAvif} sizes="115vw" />
+          <source type="image/webp" srcset={layer.wideWebp} sizes="115vw" />
+          <img src={layer.fallback} alt="" width="1672" height="941" decoding="async" data-layer={layer.speed} />
+        </picture>
+      ))
+    }
+  </template>
 </div>
 
 <style>
@@ -39,6 +77,8 @@ const portrait = '(max-aspect-ratio: 1/1)';
     background: var(--bg);
   }
   .backdrop img {
+    position: absolute;
+    inset: 0 0 auto 0;
     display: block;
     width: 100%;
     height: 100%;
@@ -46,7 +86,7 @@ const portrait = '(max-aspect-ratio: 1/1)';
     object-fit: cover;
     object-position: 50% 50%;
   }
-  /* Liike päällä: kuva on ikkunaa korkeampi, jotta sillä on varaa liukua ylöspäin vierityksen mukana. */
+  /* Liike päällä: kuvat ovat ikkunaa korkeampia, jotta niillä on varaa liukua ylöspäin vierityksen mukana. */
   :global(html.parallax) .backdrop img {
     height: 130%;
     will-change: transform;
@@ -54,6 +94,40 @@ const portrait = '(max-aspect-ratio: 1/1)';
   @media (min-aspect-ratio: 1/1) {
     :global(html.parallax) .backdrop img {
       height: 124%;
+    }
+  }
+  /* Kerrokset odottavat piilossa, kunnes kaikki on ladattu. Sitten ne korvaavat yhtenäisen kuvan. */
+  .layer img {
+    visibility: hidden;
+  }
+  :global(html.layered) .layer img {
+    visibility: visible;
+  }
+  :global(html.layered) .flat img {
+    visibility: hidden;
+  }
+  :global(html.layered) .layer--tahdet img {
+    animation: backdrop-twinkle 5.5s ease-in-out infinite;
+  }
+  :global(html.layered) .layer--etu img {
+    animation: backdrop-sway 12s ease-in-out infinite;
+  }
+  @keyframes -global-backdrop-twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.4;
+    }
+  }
+  @keyframes -global-backdrop-sway {
+    0%,
+    100% {
+      rotate: -0.3deg;
+    }
+    50% {
+      rotate: 0.3deg;
     }
   }
 </style>

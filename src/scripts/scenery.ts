@@ -4,7 +4,8 @@
 // Vain transform ja translate muuttuvat, joten liike pysyy kevyenä myös puhelimessa.
 
 const box = document.querySelector<HTMLElement>('[data-backdrop]');
-const layers = Array.from(document.querySelectorAll<HTMLElement>('[data-layer]'));
+let layers = Array.from(document.querySelectorAll<HTMLElement>('[data-layer]'));
+const stock = document.querySelector<HTMLTemplateElement>('template[data-layers]');
 const drifters = Array.from(document.querySelectorAll<HTMLElement>('[data-drift]'));
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -38,16 +39,20 @@ if (box && layers.length) {
     const p = range > 0 ? Math.min(1, y / range) : 0;
     // Kerrokset ovat ikkunaa korkeampia: tämän verran niillä on varaa liikkua.
     const extra = Math.max(0, layers[0].offsetHeight - box.clientHeight);
+    // Alussa kuva on jo hieman ylhäällä, jotta poro mahtuu näkyviin kokonaan.
+    const lift = extra * 0.3;
+    const room = extra - lift;
     // Matka jakautuu kolmeen osaan: sivun alussa maisema liikkuu selvästi,
     // keskellä hitaasti ja lopun aukiolla taas selvästi.
-    const top = Math.min(y * 0.34, extra * 0.45);
+    const top = Math.min(y * 0.5, room * 0.5);
     const left = Math.max(0, range - y);
-    const end = extra * 0.4 * (1 - Math.min(1, left / (view * 1.6)));
-    const middle = extra * 0.15 * p;
+    const end = room * 0.38 * (1 - Math.min(1, left / (view * 1.6)));
+    const middle = room * 0.12 * p;
     const travel = top + end + middle;
     for (const layer of layers) {
+      // Etuala kulkee koko matkan, taaemmat kerrokset vain osan: siitä syntyy syvyys.
       const speed = Number(layer.dataset.layer) || 1;
-      layer.style.transform = `translate3d(0, ${(-travel * speed).toFixed(1)}px, 0)`;
+      layer.style.transform = `translate3d(0, ${(-lift - travel * speed).toFixed(1)}px, 0)`;
     }
     for (const el of near) {
       const frame = el.parentElement;
@@ -62,6 +67,33 @@ if (box && layers.length) {
     }
   };
 
+  // Kerrokset otetaan käyttöön vasta, kun liike on sallittu. Yhtenäinen kuva näkyy siihen asti,
+  // ja vaihto tehdään kerralla kun kaikki kerrokset on ladattu, jottei mikään ilmesty erikseen.
+  let layering = false;
+  const addLayers = () => {
+    if (layering || !stock) return;
+    layering = true;
+    box.append(stock.content.cloneNode(true));
+    const added = Array.from(box.querySelectorAll<HTMLImageElement>('.layer img'));
+    const ready = (img: HTMLImageElement) =>
+      img.complete && img.naturalWidth > 0
+        ? img.decode().catch(() => undefined)
+        : new Promise<void>((resolve, reject) => {
+            img.addEventListener('load', () => resolve(), { once: true });
+            img.addEventListener('error', () => reject(new Error('layer')), { once: true });
+          });
+    Promise.all(added.map(ready))
+      .then(() => {
+        layers = added;
+        document.documentElement.classList.add('layered');
+        request();
+      })
+      .catch(() => {
+        // Jos jokin kerros ei lataudu, pysytään yhtenäisessä kuvassa.
+        box.querySelectorAll('.layer').forEach((el) => el.remove());
+      });
+  };
+
   const request = () => {
     if (queued) return;
     queued = true;
@@ -72,13 +104,17 @@ if (box && layers.length) {
     active = !calm.matches;
     document.documentElement.classList.toggle('parallax', active);
     if (active) {
+      if (layering && layers.length > 1) document.documentElement.classList.add('layered');
       if (watcher) drifters.forEach((el) => watcher.observe(el));
       else drifters.forEach((el) => near.add(el));
+      addLayers();
       draw();
     } else {
       watcher?.disconnect();
       near.clear();
-      layers.forEach((layer) => (layer.style.transform = ''));
+      box.querySelectorAll<HTMLElement>('[data-layer]').forEach((layer) => (layer.style.transform = ''));
+      // Liike pois: palataan yhtenäiseen, paikallaan pysyvään kuvaan.
+      document.documentElement.classList.remove('layered');
       drifters.forEach((el) => (el.style.translate = ''));
     }
   };
