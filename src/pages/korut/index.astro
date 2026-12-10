@@ -13,9 +13,8 @@ const usedStones = stones.filter((s) => products.some((p) => p.stoneIds.includes
 <Base title="Korut" description={`Kaikki ${settings.name}n käsintehdyt korut. Rajaa valikoimaa kiven tai korutyypin mukaan.`}>
   <section class="page-head">
     <div class="wrap">
-      <p class="eyebrow">Valikoima</p>
-      <h1 class="h1">Kaikki korut</h1>
-      <p class="lead">Jokainen pari on tehty käsin, ja useimpia on vain yksi. Rajaa valikoimaa kiven tai korutyypin mukaan.</p>
+      <h1 class="display" data-reveal>Kaikki korut</h1>
+      <p data-reveal style="--i:1">Jokainen pari on tehty käsin, ja useimpia on vain yksi. Rajaa valikoimaa kiven tai korutyypin mukaan.</p>
     </div>
   </section>
 
@@ -55,7 +54,7 @@ const usedStones = stones.filter((s) => products.some((p) => p.stoneIds.includes
       </fieldset>
 
       <div class="filters__bar">
-        <p class="filters__count" aria-live="polite"><span data-count>{list.length}</span> korua</p>
+        <p class="filters__count price" aria-live="polite"><span data-count>{list.length}</span> korua</p>
         <label class="sort">
           <span>Järjestys</span>
           <select name="jarjestys">
@@ -72,8 +71,8 @@ const usedStones = stones.filter((s) => products.some((p) => p.stoneIds.includes
     </div>
 
     <div class="empty" data-empty hidden>
-      <p class="h3">Tällä rajauksella ei löytynyt koruja.</p>
-      <p><button class="btn btn--ghost" type="button" data-reset>Näytä kaikki korut</button></p>
+      <p class="sub">Tällä rajauksella ei löytynyt koruja.</p>
+      <p><button class="btn btn--quiet" type="button" data-reset>Näytä kaikki korut</button></p>
     </div>
   </section>
 </Base>
@@ -149,25 +148,17 @@ const usedStones = stones.filter((s) => products.some((p) => p.stoneIds.includes
 </script>
 
 <style>
-  .page-head {
-    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 3vw, 2.5rem);
-  }
-  .page-head .lead {
-    margin-top: 1.25rem;
-  }
   .shop {
     padding-bottom: var(--section);
   }
   .filters {
     display: grid;
-    gap: 1.25rem;
+    gap: 1rem;
     margin-bottom: clamp(2rem, 4vw, 3rem);
-    padding-block: 1.5rem 1.1rem;
-    border-block: 1px solid var(--line);
   }
   .filters__group {
     display: grid;
-    gap: 0.6rem;
+    gap: 0.5rem;
     margin: 0;
     padding: 0;
     border: 0;
@@ -175,23 +166,20 @@ const usedStones = stones.filter((s) => products.some((p) => p.stoneIds.includes
   }
   @media (min-width: 760px) {
     .filters__group {
-      grid-template-columns: 5.5rem 1fr;
+      grid-template-columns: 4.5rem 1fr;
       align-items: baseline;
     }
   }
   .filters legend {
     float: left;
     padding: 0;
-    font-size: 0.72rem;
+    font-size: var(--t-small);
     font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--ink-2);
   }
   .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.4rem;
   }
   .chip input {
     position: absolute;
@@ -202,30 +190,28 @@ const usedStones = stones.filter((s) => products.some((p) => p.stoneIds.includes
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.45rem 1rem;
-    border: 1px solid var(--line);
+    min-height: 2.5rem;
+    padding: 0.4rem 1.05rem;
     border-radius: 999px;
-    background: var(--surface);
-    font-size: 0.92rem;
+    background: var(--tint);
+    font-size: var(--t-small);
     line-height: 1.3;
     cursor: pointer;
     transition:
-      border-color 0.2s,
-      background-color 0.2s,
-      color 0.2s;
+      background-color 0.2s var(--ease),
+      color 0.2s var(--ease);
   }
   .chip--gem span {
-    padding-left: 0.55rem;
+    padding-left: 0.6rem;
   }
   .chip .gem {
     font-size: 1.15rem;
   }
   .chip span:hover {
-    border-color: var(--ink-3);
+    background: color-mix(in oklab, var(--ink) 14%, var(--tint));
   }
   .chip input:checked + span {
     background: var(--ink);
-    border-color: var(--ink);
     color: var(--bg);
   }
   .chip input:focus-visible + span {
@@ -238,41 +224,34 @@ const usedStones = stones.filter((s) => products.some((p) => p.stoneIds.includes
     justify-content: space-between;
     gap: 1rem;
     padding-top: 1rem;
-    border-top: 1px solid var(--line);
   }
   .filters__count {
     margin: 0;
-    font-family: var(--serif);
-    font-size: 1.3rem;
-    font-style: italic;
+    font-weight: 500;
   }
   .sort {
     display: inline-flex;
     align-items: center;
     gap: 0.75rem;
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--ink-2);
+    font-size: var(--t-small);
   }
   .sort select {
-    padding: 0.5rem 2.2rem 0.5rem 0.9rem;
-    border: 1px solid var(--line);
+    min-height: 2.5rem;
+    padding: 0.4rem 2.4rem 0.4rem 1.05rem;
+    border: 0;
     border-radius: 999px;
-    background: var(--surface)
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23201b17' stroke-width='1.4'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E")
-      no-repeat right 0.9rem center;
+    background: var(--tint)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23191a18' stroke-width='1.4'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E")
+      no-repeat right 1rem center;
     appearance: none;
-    font-size: 0.92rem;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--ink);
+    font-size: var(--t-small);
     cursor: pointer;
   }
   .empty {
-    padding-block: 4rem;
-    text-align: center;
+    padding-block: 3rem;
+  }
+  .empty p {
+    margin: 0 0 1.5rem;
   }
   [data-product][hidden] {
     display: none;

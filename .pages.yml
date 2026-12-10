@@ -210,47 +210,34 @@ content:
             label: Yläosa
             type: object
             fields:
-              - { name: eyebrow, label: Pieni yläotsikko, type: string }
               - name: title
                 label: Pääotsikko
                 type: string
-                description: 'Sana *tähtien* välissä näkyy kultaisena kursiivina.'
-              - { name: text, label: Esittelyteksti, type: text }
+                description: 'Lyhyt otsikko, joka mahtuu kahdelle riville.'
+              - { name: text, label: Esittelyteksti, type: text, description: 'Yksi lause, enintään noin 20 sanaa.' }
               - { name: primaryLabel, label: Painikkeen teksti, type: string }
-              - { name: secondaryLabel, label: Linkin teksti, type: string }
-          - name: values
-            label: Neljä lupausta
-            type: object
-            list:
-              min: 2
-              max: 4
-              collapsible:
-                collapsed: true
-                summary: '{title}'
-            fields:
-              - { name: title, label: Otsikko, type: string }
-              - { name: text, label: Teksti, type: string }
+          - name: statement
+            label: Lupaus
+            type: text
+            description: 'Yksi tai kaksi lausetta, jotka näkyvät isolla heti yläosan alla.'
           - name: latest
             label: Uusimmat korut
             type: object
             fields:
-              - { name: eyebrow, label: Pieni yläotsikko, type: string }
               - { name: title, label: Otsikko, type: string }
           - name: stones
             label: Kivet
             type: object
             fields:
-              - { name: eyebrow, label: Pieni yläotsikko, type: string }
               - { name: title, label: Otsikko, type: string }
               - { name: text, label: Teksti, type: text }
+              - { name: linkLabel, label: Linkin teksti, type: string }
           - name: story
             label: Tarina
             type: object
             fields:
-              - { name: eyebrow, label: Pieni yläotsikko, type: string }
               - { name: title, label: Otsikko, type: string }
               - { name: text, label: Teksti, type: text }
-              - { name: quote, label: Lainaus, type: text }
               - { name: linkLabel, label: Linkin teksti, type: string }
               - name: image
                 label: Kuva (valinnainen)
@@ -262,7 +249,6 @@ content:
             label: Näin tilaat
             type: object
             fields:
-              - { name: eyebrow, label: Pieni yläotsikko, type: string }
               - { name: title, label: Otsikko, type: string }
               - name: items
                 label: Vaiheet
@@ -272,7 +258,7 @@ content:
                   max: 4
                   collapsible:
                     collapsed: true
-                    summary: '{index}. {title}'
+                    summary: '{title}'
                 fields:
                   - { name: title, label: Otsikko, type: string }
                   - { name: text, label: Teksti, type: text }
@@ -280,10 +266,10 @@ content:
             label: Blogi
             type: object
             fields:
-              - { name: eyebrow, label: Pieni yläotsikko, type: string }
               - { name: title, label: Otsikko, type: string }
           - name: closing
-            label: Loppukehotus
+            label: Sivun lopun nosto
+            description: 'Näkyy jokaisen sivun lopussa vihreällä pohjalla.'
             type: object
             fields:
               - { name: title, label: Otsikko, type: string }
@@ -296,10 +282,7 @@ content:
         path: src/content/pages/tarina.md
         fields:
           - { name: title, label: Sivun nimi, type: string, required: true }
-          - name: heading
-            label: Otsikko
-            type: string
-            description: 'Sana *tähtien* välissä näkyy kultaisena kursiivina.'
+          - { name: heading, label: Otsikko, type: string }
           - { name: lead, label: Ingressi, type: text }
           - name: image
             label: Kuva (valinnainen)
@@ -318,10 +301,7 @@ content:
         path: src/content/pages/toimitus.md
         fields:
           - { name: title, label: Sivun nimi, type: string, required: true }
-          - name: heading
-            label: Otsikko
-            type: string
-            description: 'Sana *tähtien* välissä näkyy kultaisena kursiivina.'
+          - { name: heading, label: Otsikko, type: string }
           - { name: lead, label: Ingressi, type: text }
           - name: image
             label: Kuva (valinnainen)
@@ -340,10 +320,7 @@ content:
         path: src/content/pages/tietosuoja.md
         fields:
           - { name: title, label: Sivun nimi, type: string, required: true }
-          - name: heading
-            label: Otsikko
-            type: string
-            description: 'Sana *tähtien* välissä näkyy kultaisena kursiivina.'
+          - { name: heading, label: Otsikko, type: string }
           - { name: lead, label: Ingressi, type: text }
           - name: image
             label: Kuva (valinnainen)

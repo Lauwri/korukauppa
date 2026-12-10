@@ -16,8 +16,7 @@ const config = {
 <Base title="Ostoskori" noindex>
   <section class="wrap cart-page">
     <header class="head">
-      <p class="eyebrow">Ostoskori</p>
-      <h1 class="h1">Ostoskorisi</h1>
+      <h1 class="display">Ostoskorisi</h1>
     </header>
 
     <noscript>
@@ -25,9 +24,8 @@ const config = {
     </noscript>
 
     <div class="empty" data-empty hidden>
-      <span class="gem" style="--c:#e6b3bd"></span>
-      <p class="h3">Ostoskorisi on vielä tyhjä.</p>
-      <p class="muted">Valitse suosikkisi, niin ne odottavat sinua täällä.</p>
+      <p class="sub">Ostoskorisi on vielä tyhjä.</p>
+      <p>Valitse suosikkisi, niin ne odottavat sinua täällä.</p>
       <p><a class="btn" href={url('/korut/')}>Tutustu koruihin</a></p>
     </div>
 
@@ -44,7 +42,7 @@ const config = {
         }
 
         <fieldset class="block">
-          <legend class="h3">Toimitustapa</legend>
+          <legend class="sub">Toimitustapa</legend>
           <div class="options">
             {
               shipping.map((s, i) => (
@@ -62,7 +60,7 @@ const config = {
         </fieldset>
 
         <fieldset class="block">
-          <legend class="h3">Yhteystiedot</legend>
+          <legend class="sub">Yhteystiedot</legend>
           <div class="fields">
             <div class="field">
               <label for="nimi">Nimi</label>
@@ -98,7 +96,7 @@ const config = {
       </div>
 
       <aside class="summary" aria-label="Yhteenveto">
-        <h2 class="h3">Yhteenveto</h2>
+        <h2 class="sub">Yhteenveto</h2>
         <dl>
           <div>
             <dt>Korut</dt>
@@ -124,7 +122,7 @@ const config = {
         <p class="notice notice--error" data-error role="alert" hidden></p>
 
         <button class="btn btn--block" type="submit" data-submit disabled={!ordersOpen}>Lähetä tilaus</button>
-        <p class="summary__note">Tilauksen lähettäminen ei vielä veloita mitään. {settings.orders.paymentInfo}</p>
+        <p class="summary__note note">Tilauksen lähettäminen ei vielä veloita mitään. {settings.orders.paymentInfo}</p>
       </aside>
     </form>
   </section>
@@ -352,20 +350,12 @@ const config = {
   .head {
     margin-bottom: clamp(1.5rem, 4vw, 3rem);
   }
-  .empty {
-    display: grid;
-    justify-items: center;
-    gap: 0.5rem;
-    padding-block: clamp(2rem, 8vw, 6rem);
-    text-align: center;
+  .empty p {
+    margin: 0 0 0.75rem;
   }
   .empty[hidden],
   .checkout[hidden] {
     display: none;
-  }
-  .empty .gem {
-    font-size: 4rem;
-    margin-bottom: 1.25rem;
   }
   .empty .btn {
     margin-top: 1rem;
@@ -387,30 +377,28 @@ const config = {
   }
   .checkout__main {
     display: grid;
-    gap: clamp(2rem, 4vw, 3rem);
+    gap: clamp(2.5rem, 5vw, 4rem);
   }
 
   .items {
+    display: grid;
+    gap: 1.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--line);
   }
   .items :global(.item) {
     display: grid;
     grid-template-columns: 5rem 1fr auto;
     gap: 1.25rem;
     align-items: center;
-    padding-block: 1.25rem;
-    border-bottom: 1px solid var(--line);
   }
   .items :global(.item__media) {
     display: grid;
     place-items: center;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 3 / 4;
     overflow: hidden;
-    background: var(--bg-2);
-    border-radius: var(--radius);
+    background: var(--tint);
   }
   .items :global(.item__media img) {
     width: 100%;
@@ -425,29 +413,26 @@ const config = {
     justify-items: start;
   }
   .items :global(.item__title) {
-    font-family: var(--serif);
-    font-size: 1.3rem;
     font-weight: 500;
-    line-height: 1.2;
+    line-height: 1.3;
     text-decoration: none;
   }
   .items :global(.item__title:hover) {
     text-decoration: underline;
-    text-decoration-color: var(--gold);
+    text-underline-offset: 0.25em;
   }
   .items :global(.item__note) {
     margin: 0.3rem 0 0;
-    font-size: 0.9rem;
+    font-size: var(--t-small);
     color: var(--danger);
   }
   .items :global(.item__remove) {
-    margin-top: 0.4rem;
+    min-height: 2rem;
+    margin-top: 0.2rem;
     padding: 0;
     border: 0;
     background: none;
-    font-size: 0.72rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-size: var(--t-small);
     color: var(--ink-2);
     text-decoration: underline;
     text-underline-offset: 0.25em;
@@ -458,8 +443,7 @@ const config = {
   }
   .items :global(.item__price) {
     margin: 0;
-    font-size: 1.05rem;
-    font-weight: 450;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   .items :global(.item--gone .item__price),
@@ -480,7 +464,7 @@ const config = {
   }
   .options {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.4rem;
   }
   .option {
     display: grid;
@@ -488,15 +472,19 @@ const config = {
     gap: 1rem;
     align-items: center;
     padding: 1rem 1.25rem;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+    background: var(--tint);
     cursor: pointer;
-    transition: border-color 0.2s;
+    transition: background-color 0.2s var(--ease);
+  }
+  .option:hover {
+    background: color-mix(in oklab, var(--ink) 8%, var(--tint));
   }
   .option:has(input:checked) {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent);
+    background: color-mix(in oklab, var(--accent) 14%, var(--bg));
+  }
+  .option:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
   .option input {
     accent-color: var(--accent);
@@ -512,10 +500,10 @@ const config = {
   }
   .option__text small {
     color: var(--ink-2);
-    font-size: 0.9rem;
+    font-size: var(--t-small);
   }
   .option__price {
-    font-weight: 450;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
@@ -533,9 +521,7 @@ const config = {
   }
   .optional {
     font-weight: 400;
-    letter-spacing: 0.04em;
-    text-transform: none;
-    color: var(--ink-3);
+    color: var(--ink-2);
   }
   .hp {
     position: absolute;
@@ -547,14 +533,13 @@ const config = {
     display: grid;
     gap: 1.25rem;
     padding: clamp(1.5rem, 3vw, 2.25rem);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+    background: var(--tint);
   }
   .summary dl {
     display: grid;
     gap: 0.65rem;
     margin: 0;
+    font-variant-numeric: tabular-nums;
   }
   .summary dl div {
     display: flex;
@@ -565,18 +550,15 @@ const config = {
     margin: 0;
   }
   .summary__total {
-    margin-top: 0.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-    font-family: var(--serif);
-    font-size: 1.6rem;
+    margin-top: 0.75rem;
+    font-size: var(--t-sub);
     font-weight: 500;
   }
   .consent {
     display: grid;
     grid-template-columns: auto 1fr;
     gap: 0.75rem;
-    font-size: 0.95rem;
+    font-size: var(--t-small);
     line-height: 1.45;
     cursor: pointer;
   }
@@ -594,8 +576,5 @@ const config = {
   }
   .summary__note {
     margin: 0;
-    font-size: 0.88rem;
-    line-height: 1.5;
-    color: var(--ink-2);
   }
 </style>

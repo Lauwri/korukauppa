@@ -1,152 +1,116 @@
 ---
-import Logo from './Logo.astro';
-import { settings, url } from '../lib/site';
+import { settings, home, url } from '../lib/site';
 const year = new Date().getFullYear();
+const links = [
+  { href: '/korut/', label: 'Korut' },
+  { href: '/kivet/', label: 'Kivet' },
+  { href: '/tarina/', label: 'Tarina' },
+  { href: '/blogi/', label: 'Blogi' },
+  { href: '/toimitus/', label: 'Toimitus ja palautus' },
+  { href: '/tietosuoja/', label: 'Tietosuoja' },
+];
 ---
 
 <footer class="footer">
-  <div class="wrap footer__grid">
-    <div class="footer__brand">
-      <a class="footer__logo" href={url('/')}>
-        <Logo size={30} />
-        <span>{settings.name}</span>
-      </a>
-      <p>{settings.footerNote}</p>
+  <div class="wrap">
+    <div class="footer__close">
+      <h2 class="footer__line">{home.closing.title}</h2>
+      <p class="footer__text">{home.closing.text}</p>
+      <p><a class="btn btn--light" href={url('/korut/')}>{home.closing.label}</a></p>
     </div>
-
-    <nav aria-label="Kauppa">
-      <h2>Kauppa</h2>
-      <ul>
-        <li><a href={url('/korut/')}>Kaikki korut</a></li>
-        <li><a href={url('/kivet/')}>Kivet ja helmet</a></li>
-        <li><a href={url('/ostoskori/')}>Ostoskori</a></li>
-      </ul>
-    </nav>
-
-    <nav aria-label="Tietoa">
-      <h2>Tietoa</h2>
-      <ul>
-        <li><a href={url('/tarina/')}>Tarina</a></li>
-        <li><a href={url('/blogi/')}>Blogi</a></li>
-        <li><a href={url('/toimitus/')}>Toimitus ja palautus</a></li>
-        <li><a href={url('/tietosuoja/')}>Tietosuoja</a></li>
-      </ul>
-    </nav>
-
-    <div>
-      <h2>Yhteys</h2>
-      <ul>
-        {
-          settings.email ? (
-            <li>
-              <a href={`mailto:${settings.email}`}>{settings.email}</a>
-            </li>
-          ) : (
-            <li>Kysy koruista tai toivo omaa kiveäsi.</li>
-          )
-        }
-        {
-          settings.instagram && (
-            <li>
-              <a href={settings.instagram} rel="noopener" target="_blank">
-                Instagram
-              </a>
-            </li>
-          )
-        }
-        {
-          settings.facebook && (
-            <li>
-              <a href={settings.facebook} rel="noopener" target="_blank">
-                Facebook
-              </a>
-            </li>
-          )
-        }
-      </ul>
+    <div class="footer__row">
+      <nav aria-label="Alavalikko">
+        <ul>
+          {
+            links.map((l) => (
+              <li>
+                <a href={url(l.href)}>{l.label}</a>
+              </li>
+            ))
+          }
+          {
+            settings.email && (
+              <li>
+                <a href={`mailto:${settings.email}`}>{settings.email}</a>
+              </li>
+            )
+          }
+          {
+            settings.instagram && (
+              <li>
+                <a href={settings.instagram} rel="noopener">
+                  Instagram
+                </a>
+              </li>
+            )
+          }
+          {
+            settings.facebook && (
+              <li>
+                <a href={settings.facebook} rel="noopener">
+                  Facebook
+                </a>
+              </li>
+            )
+          }
+        </ul>
+      </nav>
+      <p class="footer__copy">© {year} {settings.name}. {settings.footerNote}</p>
     </div>
-  </div>
-  <div class="wrap footer__bottom">
-    <p>© {year} {settings.name}</p>
-    <p>Arkeen, juhlaan, lahjaksi.</p>
   </div>
 </footer>
 
 <style>
   .footer {
     margin-top: auto;
-    background: var(--dark);
-    color: #d9d0c0;
-    font-size: 0.98rem;
+    padding-block: clamp(3.5rem, 8vw, 6.5rem) 2rem;
+    background: var(--accent);
+    color: var(--accent-ink);
   }
-  .footer__grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2.5rem 2rem;
-    padding-block: clamp(3.5rem, 7vw, 5.5rem) 3rem;
+  .footer__close {
+    margin-bottom: clamp(3rem, 7vw, 5.5rem);
   }
-  @media (min-width: 860px) {
-    .footer__grid {
-      grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
-    }
+  .footer__close p {
+    margin: 0;
   }
-  .footer__brand {
-    grid-column: 1 / -1;
-    max-width: 22rem;
+  .footer__text {
+    max-width: 32rem;
+    padding-block: 1.25rem 2rem;
   }
-  @media (min-width: 860px) {
-    .footer__brand {
-      grid-column: auto;
-    }
-  }
-  .footer__logo {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 1rem;
-    color: #f7f2ea;
+  .footer__line {
+    max-width: 18ch;
+    margin: 0;
     font-family: var(--serif);
-    font-size: 2rem;
+    font-size: var(--t-title);
     font-weight: 500;
-    line-height: 1;
-    text-decoration: none;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
   }
-  h2 {
-    margin-bottom: 1.1rem;
-    font-family: var(--sans);
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: #b9a57f;
+  .footer__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+    font-size: var(--t-small);
   }
   ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.75rem;
     margin: 0;
     padding: 0;
     list-style: none;
-    display: grid;
-    gap: 0.55rem;
   }
   a {
     text-decoration: none;
-    transition: color 0.2s;
+    text-underline-offset: 0.35em;
   }
   a:hover {
-    color: #fff;
     text-decoration: underline;
-    text-decoration-color: var(--gold);
   }
-  .footer__bottom {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.5rem 2rem;
-    padding-block: 1.5rem 2rem;
-    border-top: 1px solid rgb(255 255 255 / 0.1);
-    font-size: 0.85rem;
-    color: #a69c8c;
-  }
-  .footer__bottom p {
+  .footer__copy {
     margin: 0;
+    opacity: 0.75;
   }
 </style>

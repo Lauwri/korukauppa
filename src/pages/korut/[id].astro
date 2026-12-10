@@ -85,7 +85,6 @@ const jsonLd = {
               </div>
             )
           }
-          {product.status !== 'available' && <span class={`gallery__badge gallery__badge--${product.status}`}>{statusLabels[product.status]}</span>}
         </div>
         {
           product.images.length > 1 && (
@@ -101,9 +100,11 @@ const jsonLd = {
       </div>
 
       <div class="buy">
-        <p class="eyebrow">{categoryLabel(product.category)}</p>
-        <h1 class="h2 buy__title">{product.title}</h1>
-        <p class="buy__price">{formatPrice(product.price)}</p>
+        <h1 class="sub buy__title">{product.title}</h1>
+        <p class="buy__price price">
+          {formatPrice(product.price)}
+          {product.status !== 'available' && <span class="buy__status">{statusLabels[product.status]}</span>}
+        </p>
 
         {
           product.stones.length > 0 && (
@@ -137,16 +138,16 @@ const jsonLd = {
                 data-image={thumb}
                 data-url={url(product.path)}
                 data-label-idle="Lisää ostoskoriin"
-                data-label-added="Ostoskorissa – siirry koriin"
+                data-label-added="Ostoskorissa. Siirry koriin"
               >
                 <span data-label>Lisää ostoskoriin</span>
               </button>
               {product.paymentLink && (
                 <>
-                  <a class="btn btn--ghost btn--block" href={product.paymentLink} rel="noopener">
+                  <a class="btn btn--quiet btn--block" href={product.paymentLink} rel="noopener">
                     Osta heti
                   </a>
-                  <p class="buy__hint">Osta heti -painike vie turvalliseen verkkomaksuun (kortti tai MobilePay).</p>
+                  <p class="buy__hint note">Osta heti -painike vie turvalliseen verkkomaksuun (kortti tai MobilePay).</p>
                 </>
               )}
             </div>
@@ -157,10 +158,7 @@ const jsonLd = {
           )
         }
 
-        <ul class="buy__perks">
-          <li>Käsintehty Suomessa</li>
-          <li>Useampi pari samalla postimaksulla</li>
-        </ul>
+        <p class="buy__perks note">Käsintehty Suomessa. Useampi pari kulkee samalla postimaksulla.</p>
 
         <div class="details">
           {
@@ -199,11 +197,8 @@ const jsonLd = {
       <section class="section section--tint">
         <div class="wrap">
           <div class="section-head">
-            <div>
-              <p class="eyebrow">Saatat pitää myös näistä</p>
-              <h2 class="h2">Samaa sukua</h2>
-            </div>
-            <a class="link-arrow" href={url('/korut/')}>
+            <h2 class="title">Saatat pitää myös näistä</h2>
+            <a class="link" href={url('/korut/')}>
               Kaikki korut
             </a>
           </div>
@@ -255,11 +250,9 @@ const jsonLd = {
   .crumbs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
-    padding-block: 1.5rem;
-    font-size: 0.74rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    gap: 0.5rem;
+    padding-block: 1.25rem;
+    font-size: var(--t-small);
     color: var(--ink-2);
   }
   .crumbs a {
@@ -277,7 +270,7 @@ const jsonLd = {
   }
   @media (min-width: 900px) {
     .product {
-      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
       align-items: start;
     }
     .buy {
@@ -288,10 +281,9 @@ const jsonLd = {
 
   .gallery__stage {
     position: relative;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 3 / 4;
     overflow: hidden;
-    background: var(--bg-2);
-    border-radius: var(--radius);
+    background: var(--tint);
   }
   .gallery__slide {
     display: block;
@@ -314,45 +306,25 @@ const jsonLd = {
     height: 100%;
     object-fit: cover;
   }
-  .gallery__badge {
-    position: absolute;
-    top: 1rem;
-    left: 1rem;
-    padding: 0.4rem 0.9rem;
-    background: var(--surface);
-    border-radius: 999px;
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
-  .gallery__badge--sold {
-    background: var(--dark);
-    color: #f3ecdf;
-  }
   .gallery__thumbs {
     display: flex;
-    gap: 0.75rem;
-    margin-top: 0.75rem;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
   }
   .gallery__thumbs button {
-    width: 5rem;
-    aspect-ratio: 4 / 5;
+    width: 4.5rem;
+    aspect-ratio: 3 / 4;
     padding: 0;
     overflow: hidden;
-    border: 1px solid transparent;
-    border-radius: var(--radius);
-    background: var(--bg-2);
+    border: 0;
+    background: var(--tint);
     cursor: pointer;
-    opacity: 0.65;
-    transition:
-      opacity 0.2s,
-      border-color 0.2s;
+    opacity: 0.55;
+    transition: opacity 0.2s var(--ease);
   }
   .gallery__thumbs button:hover,
   .gallery__thumbs button[aria-current='true'] {
     opacity: 1;
-    border-color: var(--ink);
   }
   .gallery__thumbs :global(img) {
     width: 100%;
@@ -361,19 +333,26 @@ const jsonLd = {
   }
 
   .buy__title {
-    font-size: clamp(2rem, 3.6vw, 3rem);
+    max-width: 24em;
   }
   .buy__price {
-    margin: 1.1rem 0 0;
-    font-family: var(--serif);
-    font-size: 2rem;
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin: 0.75rem 0 0;
+    font-size: var(--t-sub);
     font-weight: 500;
-    line-height: 1;
+    line-height: 1.2;
+  }
+  .buy__status {
+    font-size: var(--t-body);
+    font-weight: 400;
+    color: var(--ink-2);
   }
   .buy__stones {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.4rem;
     margin: 1.5rem 0 0;
     padding: 0;
     list-style: none;
@@ -382,79 +361,58 @@ const jsonLd = {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.4rem 0.95rem 0.4rem 0.5rem;
-    border: 1px solid var(--line);
+    min-height: 2.5rem;
+    padding: 0.4rem 1.05rem 0.4rem 0.6rem;
     border-radius: 999px;
-    background: var(--surface);
-    font-size: 0.92rem;
+    background: var(--tint);
+    font-size: var(--t-small);
     text-decoration: none;
-    transition: border-color 0.2s;
+    transition:
+      background-color 0.2s var(--ease),
+      color 0.2s var(--ease);
   }
   .buy__stones a:hover {
-    border-color: var(--gold);
+    background: var(--ink);
+    color: var(--bg);
   }
   .buy__stones .gem {
     font-size: 1.2rem;
   }
   .buy__text {
     margin-top: 1.75rem;
-    font-size: 1.08rem;
-    color: var(--ink-2);
   }
   .buy__actions {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.6rem;
     margin-top: 2rem;
   }
   .buy__actions :global([data-state='added']) {
-    --btn-bg: var(--dark);
+    background: var(--ink);
   }
   .buy__hint {
     margin: 0;
-    font-size: 0.88rem;
-    color: var(--ink-2);
-    text-align: center;
   }
   .notice {
     margin-top: 2rem;
   }
   .buy__perks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.75rem;
-    margin: 1.5rem 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: 0.9rem;
-    color: var(--ink-2);
-  }
-  .buy__perks li::before {
-    content: '';
-    display: inline-block;
-    width: 0.45rem;
-    height: 0.45rem;
-    margin-right: 0.6rem;
-    border-radius: 50%;
-    background: var(--gold);
-    vertical-align: 0.1em;
+    margin: 1.25rem 0 0;
   }
 
   .details {
+    display: grid;
+    gap: 0.4rem;
     margin-top: 2.25rem;
-    border-top: 1px solid var(--line);
   }
   details {
-    border-bottom: 1px solid var(--line);
+    background: var(--tint);
   }
   summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1.1rem 0;
-    font-size: 0.8rem;
+    padding: 1rem 1.25rem;
     font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
     cursor: pointer;
     list-style: none;
   }
@@ -463,9 +421,8 @@ const jsonLd = {
   }
   summary::after {
     content: '+';
-    font-size: 1.3rem;
+    font-size: 1.4rem;
     font-weight: 300;
-    letter-spacing: 0;
     line-height: 1;
     transition: transform 0.3s var(--ease);
   }
@@ -473,9 +430,9 @@ const jsonLd = {
     transform: rotate(45deg);
   }
   details p {
-    margin: 0 0 1.25rem;
-    color: var(--ink-2);
-    font-size: 1rem;
+    margin: 0;
+    padding: 0 1.25rem 1.25rem;
+    font-size: var(--t-small);
   }
   details a {
     color: var(--accent);
@@ -486,13 +443,11 @@ const jsonLd = {
     max-height: 96vh;
     padding: 0;
     border: 0;
-    border-radius: var(--radius);
     background: var(--surface);
     overflow: hidden;
   }
   .lightbox::backdrop {
-    background: rgb(23 34 31 / 0.82);
-    backdrop-filter: blur(4px);
+    background: rgb(25 26 24 / 0.86);
   }
   .lightbox img {
     display: block;
@@ -509,7 +464,7 @@ const jsonLd = {
     height: 2.75rem;
     border: 0;
     border-radius: 50%;
-    background: var(--surface);
+    background: var(--bg);
     font-size: 1.6rem;
     line-height: 1;
     cursor: pointer;

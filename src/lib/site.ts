@@ -44,9 +44,3 @@ export const statusLabels = { available: 'Saatavilla', reserved: 'Varattu', sold
 
 /** Tilaaminen on käytössä, kun sähköposti tai lomakeavain on asetettu. */
 export const ordersOpen = Boolean(settings.email?.trim() || settings.orders?.web3formsKey?.trim());
-
-/** Muuttaa *tähtien* välissä olevan tekstin korostukseksi otsikoissa. */
-export function emphasize(s: string): string {
-  const esc = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return esc.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-}

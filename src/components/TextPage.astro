@@ -4,14 +4,13 @@ import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Img from './Img.astro';
 import { resolveImage, enhanceHtml } from '../lib/images';
-import { url, emphasize } from '../lib/site';
+import { url } from '../lib/site';
 
 interface Props {
   page: string;
-  eyebrow: string;
   cta?: boolean;
 }
-const { page, eyebrow, cta = false } = Astro.props;
+const { page, cta = false } = Astro.props;
 const entry = await getEntry('pages', page);
 if (!entry) throw new Error(`Sivua src/content/pages/${page}.md ei löydy.`);
 const image = resolveImage(entry.data.image);
@@ -20,11 +19,10 @@ const html = await enhanceHtml(entry.rendered?.html ?? '');
 
 <Base title={entry.data.title} description={entry.data.lead || undefined}>
   <article>
-    <header class="head">
-      <div class="wrap wrap--narrow">
-        <p class="eyebrow eyebrow--center">{eyebrow}</p>
-        <h1 class="h1" set:html={emphasize(entry.data.heading || entry.data.title)} />
-        {entry.data.lead && <p class="lead">{entry.data.lead}</p>}
+    <header class="page-head">
+      <div class="wrap">
+        <h1 class="display" data-reveal>{entry.data.heading || entry.data.title}</h1>
+        {entry.data.lead && <p data-reveal style="--i:1">{entry.data.lead}</p>}
       </div>
     </header>
     {
@@ -34,10 +32,12 @@ const html = await enhanceHtml(entry.rendered?.html ?? '');
         </div>
       )
     }
-    <div class="wrap wrap--narrow body prose" set:html={html} />
+    <div class="wrap body">
+      <div class="prose" set:html={html} />
+    </div>
     {
       cta && (
-        <p class="cta">
+        <p class="wrap cta">
           <a class="btn" href={url('/korut/')}>
             Tutustu koruihin
           </a>
@@ -48,12 +48,8 @@ const html = await enhanceHtml(entry.rendered?.html ?? '');
 </Base>
 
 <style>
-  .head {
-    padding-block: clamp(3rem, 7vw, 6rem) clamp(2rem, 4vw, 3rem);
-    text-align: center;
-  }
-  .head .lead {
-    margin: 1.5rem auto 0;
+  .page-head .display {
+    max-width: 16ch;
   }
   .figure {
     margin-bottom: clamp(2rem, 5vw, 4rem);
@@ -62,14 +58,12 @@ const html = await enhanceHtml(entry.rendered?.html ?? '');
     width: 100%;
     max-height: 70vh;
     object-fit: cover;
-    border-radius: var(--radius);
   }
   .body {
     padding-bottom: clamp(3rem, 6vw, 5rem);
   }
   .cta {
-    margin: 0;
+    margin-block: 0;
     padding-bottom: var(--section);
-    text-align: center;
   }
 </style>

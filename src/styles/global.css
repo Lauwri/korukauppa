@@ -1,32 +1,37 @@
-/* Kivenkajo – yhteiset tyylit
-   Värit ja fontit ovat alla muuttujina, joten ilmettä on helppo säätää yhdestä paikasta. */
+/* Kivenkajo: yhteiset tyylit
+   Värit, fontit ja tekstikoot ovat alla muuttujina, joten ilmettä on helppo säätää yhdestä paikasta.
+
+   Periaatteet:
+   - yksi pohjaväri, yksi tekstiväri ja yksi korostusväri (painikkeet ja linkit)
+   - tasaiset väripinnat: ei liukuvärejä taustoissa, ei varjoja, ei ohuita viivoja
+   - viisi tekstikokoa: display, title, sub, body ja small
+   - värin tuovat korukivet ja valokuvat */
 
 :root {
-  --bg: #f7f2ea;
-  --bg-2: #efe7da;
-  --surface: #fffcf7;
-  --ink: #201b17;
-  --ink-2: #5a5148;
-  --ink-3: #8a7f73;
-  --line: #e1d7c7;
-  --accent: #1f3d36;
-  --accent-hover: #16302a;
-  --accent-ink: #f7f2ea;
-  --gold: #b08a4f;
-  --gold-text: #7f5e27;
-  --dark: #17221f;
-  --dark-2: #223330;
-  --danger: #8c2f2f;
+  --bg: #f5f4f0;
+  --tint: #eae8e2;
+  --tint-veil: rgb(120 112 90 / 0.088); /* sama sävy läpikuultavana, jotta taustan puu näkyy läpi */
+  --surface: #ffffff;
+  --ink: #191a18;
+  --ink-2: #5a5c57;
+  --accent: #1e4338;
+  --accent-hover: #15322a;
+  --accent-ink: #f5f4f0;
+  --danger: #9b2c2c;
 
   --serif: 'Cormorant Garamond Variable', 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
   --sans: 'Jost Variable', Jost, 'Avenir Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --wrap: 1240px;
-  --gutter: clamp(1.25rem, 4vw, 3rem);
-  --section: clamp(4rem, 9vw, 8rem);
-  --radius: 3px;
+  --t-display: clamp(2.6rem, 5.4vw, 4.75rem);
+  --t-title: clamp(2rem, 3.6vw, 3.1rem);
+  --t-sub: clamp(1.375rem, 2vw, 1.75rem);
+  --t-body: 1.0625rem;
+  --t-small: 0.9375rem;
+
+  --wrap: 1280px;
+  --gutter: clamp(1.25rem, 4vw, 2rem);
+  --section: clamp(4.5rem, 11vw, 9.5rem);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --shadow: 0 24px 60px -30px rgb(40 28 12 / 0.35);
 }
 
 *,
@@ -42,16 +47,18 @@ html {
 }
 
 body {
+  position: relative;
   margin: 0;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 1.0625rem;
-  line-height: 1.65;
-  font-weight: 380;
+  font-size: var(--t-body);
+  line-height: 1.55;
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -74,27 +81,17 @@ img {
 a {
   color: inherit;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
 }
 
 h1,
 h2,
 h3,
 h4 {
+  margin: 0;
   font-family: var(--serif);
   font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.005em;
-  margin: 0;
   text-wrap: balance;
-}
-
-h1 em,
-h2 em,
-h3 em {
-  font-style: italic;
-  font-weight: 400;
-  color: var(--gold-text);
 }
 
 p {
@@ -113,7 +110,6 @@ textarea {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
 ::selection {
@@ -141,11 +137,47 @@ textarea {
   background: var(--accent);
   color: var(--accent-ink);
   padding: 0.6rem 1rem;
-  border-radius: var(--radius);
   transition: top 0.2s;
 }
 .skip-link:focus {
   top: 1rem;
+}
+
+/* ---------- Tekstikoot ---------- */
+
+.display {
+  font-family: var(--serif);
+  font-size: var(--t-display);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+.title {
+  font-family: var(--serif);
+  font-size: var(--t-title);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+.sub {
+  font-family: var(--serif);
+  font-size: var(--t-sub);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.small {
+  font-size: var(--t-small);
+}
+.note {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+.measure {
+  max-width: 38rem;
+}
+.price {
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 /* ---------- Rakenne ---------- */
@@ -155,77 +187,14 @@ textarea {
   margin-inline: auto;
 }
 .wrap--narrow {
-  width: min(100% - 2 * var(--gutter), 760px);
+  width: min(100% - 2 * var(--gutter), 44rem);
 }
 
 .section {
   padding-block: var(--section);
 }
 .section--tint {
-  background: var(--bg-2);
-}
-.section--tight {
-  padding-block: calc(var(--section) * 0.6);
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--gold-text);
-  margin: 0 0 1.1rem;
-}
-.eyebrow::before {
-  content: '';
-  width: 2.25rem;
-  height: 1px;
-  background: var(--gold);
-}
-.eyebrow--center {
-  justify-content: center;
-}
-.eyebrow--center::after {
-  content: '';
-  width: 2.25rem;
-  height: 1px;
-  background: var(--gold);
-}
-
-.display,
-.h1,
-.h2,
-.h3 {
-  font-family: var(--serif);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.005em;
-  text-wrap: balance;
-}
-.display {
-  font-size: clamp(2.7rem, 7.2vw, 5.6rem);
-  line-height: 0.98;
-}
-.h1 {
-  font-size: clamp(2.4rem, 5.4vw, 4.2rem);
-}
-.h2 {
-  font-size: clamp(2rem, 4.2vw, 3.3rem);
-}
-.h3 {
-  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
-}
-.lead {
-  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
-  line-height: 1.6;
-  color: var(--ink-2);
-  max-width: 38em;
-}
-.muted {
-  color: var(--ink-2);
+  background: var(--tint-veil);
 }
 
 .section-head {
@@ -233,102 +202,96 @@ textarea {
   flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
-  gap: 1.5rem 3rem;
+  gap: 1rem 3rem;
   margin-bottom: clamp(2rem, 4vw, 3.5rem);
 }
-.section-head p:last-child {
-  margin-bottom: 0;
+.section-head p {
+  margin: 1rem 0 0;
+  max-width: 34rem;
 }
-.section-head--center {
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
+
+.page-head {
+  padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem);
+}
+.page-head p {
+  margin: 1.25rem 0 0;
+  max-width: 38rem;
 }
 
 /* ---------- Painikkeet ja linkit ---------- */
 
 .btn {
-  --btn-bg: var(--accent);
-  --btn-ink: var(--accent-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
   min-height: 3.25rem;
-  padding: 0.85rem 1.9rem;
-  border: 1px solid var(--btn-bg);
+  padding: 0.8rem 1.9rem;
+  border: 0;
   border-radius: 999px;
-  background: var(--btn-bg);
-  color: var(--btn-ink);
-  font-size: 0.82rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: var(--t-body);
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color 0.25s var(--ease),
-    color 0.25s var(--ease),
-    border-color 0.25s var(--ease),
-    transform 0.25s var(--ease);
+    background-color 0.2s var(--ease),
+    transform 0.2s var(--ease);
 }
 .btn:hover {
-  --btn-bg: var(--accent-hover);
-  transform: translateY(-1px);
+  background: var(--accent-hover);
 }
 .btn:active {
-  transform: translateY(0);
+  transform: scale(0.98);
 }
-.btn--ghost {
-  background: transparent;
+.btn--quiet {
+  background: var(--tint);
   color: var(--ink);
-  border-color: var(--ink);
 }
-.btn--ghost:hover {
+.btn--quiet:hover {
   background: var(--ink);
   color: var(--bg);
-  border-color: var(--ink);
 }
 .btn--light {
-  --btn-bg: var(--bg);
-  --btn-ink: var(--dark);
+  background: var(--bg);
+  color: var(--accent);
 }
 .btn--light:hover {
-  --btn-bg: #fff;
+  background: var(--surface);
 }
 .btn--block {
   width: 100%;
 }
 .btn[disabled],
 .btn[aria-disabled='true'] {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
   transform: none;
 }
 
-.link-arrow {
+.link {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 0.8rem;
+  gap: 0.5rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  text-decoration: none;
-  padding-bottom: 0.3rem;
-  border-bottom: 1px solid var(--gold);
-  transition: gap 0.25s var(--ease);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
 }
-.link-arrow::after {
+.link::after {
   content: '→';
-  font-family: var(--sans);
-  letter-spacing: 0;
+  transition: transform 0.25s var(--ease);
 }
-.link-arrow:hover {
-  gap: 1rem;
+.link:hover {
+  color: var(--accent);
+}
+.link:hover::after {
+  transform: translateX(4px);
 }
 
-/* ---------- Kivi-helmi ---------- */
+/* ---------- Kivi-helmi (sivuston ainoa koriste) ---------- */
 
 .gem {
   --gem: var(--c, #b9a88c);
@@ -338,12 +301,9 @@ textarea {
   aspect-ratio: 1;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.92) 0 3%, rgb(255 255 255 / 0.4) 11%, transparent 30%),
-    radial-gradient(circle at 70% 82%, rgb(255 255 255 / 0.25), transparent 36%),
-    radial-gradient(circle at 50% 45%, color-mix(in oklab, var(--gem) 80%, white) 0, var(--gem) 50%, color-mix(in oklab, var(--gem) 58%, black) 100%);
-  box-shadow:
-    inset 0 -0.08em 0.18em rgb(0 0 0 / 0.22),
-    0 0.12em 0.3em -0.1em color-mix(in oklab, var(--gem) 50%, black);
+    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.9) 0 3%, rgb(255 255 255 / 0.38) 11%, transparent 30%),
+    radial-gradient(circle at 70% 82%, rgb(255 255 255 / 0.22), transparent 36%),
+    radial-gradient(circle at 50% 45%, color-mix(in oklab, var(--gem) 80%, white) 0, var(--gem) 50%, color-mix(in oklab, var(--gem) 60%, black) 100%);
 }
 
 /* ---------- Tuoteruudukko ---------- */
@@ -351,7 +311,7 @@ textarea {
 .product-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.75rem, 3vw, 3rem) clamp(0.9rem, 2vw, 2rem);
+  gap: clamp(2rem, 3.5vw, 3.5rem) clamp(0.75rem, 1.6vw, 1.5rem);
 }
 @media (min-width: 720px) {
   .product-grid {
@@ -362,28 +322,22 @@ textarea {
   .product-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .product-grid--3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 /* ---------- Leipäteksti (blogi, tekstisivut) ---------- */
 
 .prose {
-  font-size: 1.125rem;
-  line-height: 1.75;
-  color: var(--ink);
+  max-width: 40rem;
 }
 .prose > * + * {
   margin-top: 1.1em;
 }
-.prose h2 {
-  font-size: clamp(1.7rem, 3vw, 2.2rem);
-  margin-top: 2.2em;
-}
+.prose h2,
 .prose h3 {
-  font-size: 1.45rem;
-  margin-top: 1.8em;
+  font-size: var(--t-sub);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin-top: 2.2em;
 }
 .prose a {
   color: var(--accent);
@@ -391,26 +345,19 @@ textarea {
 }
 .prose ul,
 .prose ol {
-  padding-left: 1.3em;
+  padding-left: 1.2em;
 }
 .prose li + li {
-  margin-top: 0.45em;
-}
-.prose li::marker {
-  color: var(--gold);
+  margin-top: 0.4em;
 }
 .prose img {
-  border-radius: var(--radius);
   margin-block: 2em;
 }
 .prose blockquote {
   margin: 2em 0;
-  padding-left: 1.5rem;
-  border-left: 1px solid var(--gold);
   font-family: var(--serif);
-  font-size: 1.5rem;
-  font-style: italic;
-  line-height: 1.35;
+  font-size: var(--t-sub);
+  line-height: 1.3;
 }
 .prose strong {
   font-weight: 550;
@@ -420,58 +367,54 @@ textarea {
 
 .field {
   display: grid;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
-.field label,
-.field legend {
-  font-size: 0.78rem;
+.field label {
+  font-size: var(--t-small);
   font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-2);
 }
 .field input,
-.field textarea,
-.field select {
+.field textarea {
   width: 100%;
-  padding: 0.85rem 1rem;
+  padding: 0.8rem 0.9rem;
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border: 0;
+  border-bottom: 2px solid var(--ink-2);
+  border-radius: 0;
   transition: border-color 0.2s;
 }
 .field input:hover,
 .field textarea:hover {
-  border-color: var(--ink-3);
+  border-bottom-color: var(--ink);
 }
-.field input:focus,
-.field textarea:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent);
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-bottom-color: var(--accent);
 }
 
 .notice {
   padding: 1rem 1.25rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-left: 2px solid var(--gold);
-  border-radius: var(--radius);
-  font-size: 0.98rem;
+  background: var(--tint);
+  font-size: var(--t-small);
 }
 .notice--error {
-  border-left-color: var(--danger);
+  background: color-mix(in oklab, var(--danger) 10%, var(--bg));
+  color: var(--danger);
 }
 
-/* ---------- Liike ---------- */
+/* ---------- Liike ----------
+   Sisältö nousee paikalleen kerran, kun se tulee näkyviin. Jos skripti ei lataudu,
+   Base.astro poistaa js-luokan ja kaikki sisältö näkyy heti. */
 
 html.js [data-reveal] {
   opacity: 0;
-  transform: translateY(22px);
+  transform: translateY(20px);
   transition:
-    opacity 0.9s var(--ease),
-    transform 0.9s var(--ease);
-  transition-delay: calc(var(--i, 0) * 70ms);
+    opacity 0.8s var(--ease),
+    transform 0.8s var(--ease);
+  transition-delay: calc(var(--i, 0) * 75ms);
 }
 html.js [data-reveal].is-in {
   opacity: 1;
@@ -483,7 +426,7 @@ html.js [data-reveal].is-in {
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.28s;
+  animation-duration: 0.25s;
 }
 
 @media (prefers-reduced-motion: reduce) {

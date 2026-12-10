@@ -4,19 +4,17 @@ import { settings, url } from '../lib/site';
 ---
 
 <Base title="Kiitos tilauksesta" noindex>
-  <section class="wrap wrap--narrow thanks">
-    <span class="gem" style="--c:#7d56a6"></span>
-    <p class="eyebrow eyebrow--center">Tilaus lähetetty</p>
-    <h1 class="h1">Kiitos<span data-name></span>!</h1>
-    <p class="lead">Tilauksesi on perillä. {settings.orders.paymentInfo}</p>
+  <section class="wrap thanks">
+    <h1 class="display">Kiitos<span data-name></span>!</h1>
+    <p class="measure">Tilauksesi on perillä. {settings.orders.paymentInfo}</p>
 
     <div class="receipt" data-receipt hidden>
-      <h2 class="h3">Tilauksesi</h2>
+      <h2 class="sub">Tilauksesi</h2>
       <ul data-lines></ul>
-      <p class="receipt__total"><span>Yhteensä</span><strong data-total></strong></p>
+      <p class="receipt__total"><span>Yhteensä</span><strong class="price" data-total></strong></p>
     </div>
 
-    <p><a class="btn btn--ghost" href={url('/korut/')}>Takaisin koruihin</a></p>
+    <p><a class="btn btn--quiet" href={url('/korut/')}>Takaisin koruihin</a></p>
   </section>
 </Base>
 
@@ -56,30 +54,24 @@ import { settings, url } from '../lib/site';
 
 <style>
   .thanks {
-    display: grid;
-    justify-items: center;
-    gap: 1rem;
     padding-block: clamp(3.5rem, 10vw, 8rem);
-    text-align: center;
   }
-  .thanks .gem {
-    font-size: 4.5rem;
-    margin-bottom: 1rem;
+  .thanks > p {
+    margin: 1.5rem 0 0;
   }
   .receipt {
-    width: 100%;
-    margin-block: 1.5rem;
+    max-width: 38rem;
+    margin-block: 2.5rem;
     padding: clamp(1.5rem, 3vw, 2.25rem);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    text-align: left;
+    background: var(--tint);
   }
   .receipt[hidden] {
     display: none;
   }
   .receipt ul {
-    margin: 1rem 0 0;
+    display: grid;
+    gap: 0.75rem;
+    margin: 1.25rem 0 0;
     padding: 0;
     list-style: none;
   }
@@ -87,20 +79,15 @@ import { settings, url } from '../lib/site';
     display: flex;
     justify-content: space-between;
     gap: 1.5rem;
-    padding-block: 0.7rem;
-    border-bottom: 1px solid var(--line);
   }
   .receipt :global(li span:last-child) {
     white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
   .receipt__total {
     display: flex;
     justify-content: space-between;
-    margin: 1rem 0 0;
-    font-family: var(--serif);
-    font-size: 1.6rem;
-  }
-  .receipt__total strong {
-    font-weight: 500;
+    margin: 1.5rem 0 0;
+    font-weight: 600;
   }
 </style>

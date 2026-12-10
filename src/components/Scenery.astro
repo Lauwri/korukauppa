@@ -1,0 +1,89 @@
+---
+// Taustan hopeinen puu ja poro. Sivu kulkee puuta pitkin latvasta juurelle, kun sitä vierittää.
+// Kuvat piirtää scripts/make-scenery.mjs, liikkeen hoitaa src/scripts/scenery.ts.
+// Ilman skriptiä tai kun liike on käyttäjän asetuksissa vähennetty, puu on paikallaan sivun alaosassa.
+import { url } from '../lib/site';
+---
+
+<div class="clearing" data-clearing aria-hidden="true">
+  <div class="scenery" data-scenery>
+    <img class="scenery__tree" src={url('/scenery/puu.svg')} alt="" width="1600" height="3200" decoding="async" data-scenery-tree />
+    <img class="scenery__deer" src={url('/scenery/poro.svg')} alt="" width="660" height="810" decoding="async" data-scenery-deer />
+  </div>
+</div>
+
+<style>
+  .clearing {
+    /* Aukio sivun lopussa: täällä näkyvät puun tyvi ja poro. */
+    --ground: 3.5rem; /* maan korkeus aukion alareunasta */
+    --tree-w: min(100vw, 30rem);
+    --tree-x: 50vw; /* rungon paikka vaakasuunnassa */
+    --deer-h: clamp(9rem, 24vh, 12rem);
+    --deer-x: 4vw;
+    position: relative;
+    height: calc(var(--deer-h) + var(--ground) + 4rem);
+  }
+  .scenery {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 0;
+    z-index: -1;
+    pointer-events: none;
+    user-select: none;
+  }
+  .scenery img {
+    position: absolute;
+    max-width: none;
+    /* Hillitty: korut ja teksti pysyvät pääosassa. */
+    opacity: 0.5;
+  }
+  .scenery__tree {
+    /* Kuvan korkeus on kaksi kertaa leveys, ja maa on 4,4 % kuvan alareunasta. */
+    bottom: calc(var(--ground) - var(--tree-w) * 0.088);
+    left: calc(var(--tree-x) - var(--tree-w) / 2);
+    width: var(--tree-w);
+    height: auto;
+  }
+  .scenery__deer {
+    bottom: calc(var(--ground) - var(--deer-h) * 0.085);
+    left: var(--deer-x);
+    height: var(--deer-h);
+    width: auto;
+  }
+
+  @media (min-width: 900px) {
+    .clearing {
+      --ground: 5rem;
+      --tree-w: min(62vw, 56rem);
+      --tree-x: 66vw;
+      --deer-h: clamp(12rem, 34vh, 20rem);
+      --deer-x: 14vw;
+    }
+    .scenery img {
+      opacity: 0.6;
+    }
+  }
+
+  /* Liike päällä: maisema on kiinni ikkunassa ja skripti siirtää puuta vierityksen mukaan. */
+  :global(html.parallax) .scenery {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 100vh;
+    height: 100lvh;
+    overflow: hidden;
+    contain: strict;
+  }
+  :global(html.parallax) .scenery img {
+    will-change: transform;
+  }
+  :global(html.parallax) .clearing {
+    --tree-w: 185vw;
+    --tree-x: 68vw;
+  }
+  @media (min-width: 900px) {
+    :global(html.parallax) .clearing {
+      --tree-w: min(78vw, 72rem);
+      --tree-x: 66vw;
+    }
+  }
+</style>

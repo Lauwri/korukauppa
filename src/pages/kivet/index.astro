@@ -16,12 +16,11 @@ const items = await Promise.all(
 ---
 
 <Base title="Kivet ja helmet" description={`Kuukivi, ametisti, granaatti, ruusukvartsi ja muut kivet, joista ${settings.name}n korut tehdään.`}>
-  <section class="head">
+  <section class="page-head">
     <div class="wrap">
-      <p class="eyebrow">Kivet ja helmet</p>
-      <h1 class="h1">Jokaisella kivellä on <em>oma luonteensa</em></h1>
-      <p class="lead">Korukivet ovat luonnon muovaamia, joten jokainen helmi on hieman erilainen. Tässä ovat kivet ja helmet, joista korut syntyvät.</p>
-      <ul class="index" aria-label="Kivet">
+      <h1 class="display" data-reveal>Kivet ja helmet</h1>
+      <p data-reveal style="--i:1">Jokaisella kivellä on oma luonteensa. Korukivet ovat luonnon muovaamia, joten jokainen helmi on hieman erilainen. Tässä ovat kivet ja helmet, joista korut syntyvät.</p>
+      <ul class="index" aria-label="Kivet" data-reveal style="--i:2">
         {
           stones.map((s) => (
             <li>
@@ -44,17 +43,17 @@ const items = await Promise.all(
             <span class="gem" style={`--c:${stone.color}`} />
           </div>
           <div class="stone__text">
-            <h2 class="h2">{stone.name}</h2>
+            <h2 class="title">{stone.name}</h2>
             {stone.summary && <p class="stone__summary">{stone.summary}</p>}
             <div class="prose">
               <Content />
             </div>
             {stone.count > 0 ? (
-              <a class="link-arrow" href={url(`/korut/?kivi=${stone.id}`)}>
+              <a class="link" href={url(`/korut/?kivi=${stone.id}`)}>
                 {stone.count === 1 ? 'Katso koru' : `Katso ${stone.count} korua`}
               </a>
             ) : (
-              <p class="muted">Tästä kivestä ei juuri nyt ole koruja myynnissä.</p>
+              <p class="note">Tästä kivestä ei juuri nyt ole koruja myynnissä.</p>
             )}
           </div>
           <div class="stone__examples">
@@ -71,11 +70,8 @@ const items = await Promise.all(
 </Base>
 
 <style>
-  .head {
-    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem);
-  }
-  .head .lead {
-    margin-top: 1.25rem;
+  .page-head .display {
+    max-width: 14ch;
   }
   .index {
     display: flex;
@@ -89,28 +85,32 @@ const items = await Promise.all(
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.4rem 0.95rem 0.4rem 0.5rem;
-    border: 1px solid var(--line);
+    min-height: 2.75rem;
+    padding: 0.4rem 1.1rem 0.4rem 0.6rem;
     border-radius: 999px;
-    background: var(--surface);
-    font-size: 0.92rem;
+    background: var(--tint);
+    font-size: var(--t-small);
     text-decoration: none;
-    transition: border-color 0.2s;
+    transition:
+      background-color 0.2s var(--ease),
+      color 0.2s var(--ease);
   }
   .index a:hover {
-    border-color: var(--gold);
+    background: var(--ink);
+    color: var(--bg);
   }
   .index .gem {
     font-size: 1.2rem;
   }
   .list {
-    padding-bottom: var(--section);
+    display: grid;
+    gap: clamp(4rem, 8vw, 7rem);
+    padding-block: clamp(2rem, 5vw, 4rem) var(--section);
   }
   .stone {
     display: grid;
     gap: 1.5rem 3rem;
-    padding-block: clamp(2.5rem, 5vw, 4rem);
-    border-top: 1px solid var(--line);
+    scroll-margin-top: 6rem;
   }
   @media (min-width: 900px) {
     .stone {
@@ -119,19 +119,16 @@ const items = await Promise.all(
     }
   }
   .stone__gem .gem {
-    font-size: clamp(5rem, 9vw, 7.5rem);
+    font-size: clamp(4.5rem, 9vw, 7.5rem);
   }
   .stone__summary {
-    margin: 0.5rem 0 1.25rem;
+    margin: 0.75rem 0 1.25rem;
     font-family: var(--serif);
-    font-size: 1.45rem;
-    font-style: italic;
-    color: var(--gold-text);
+    font-size: var(--t-sub);
+    line-height: 1.25;
   }
   .stone__text .prose {
     margin-bottom: 1.5rem;
-    color: var(--ink-2);
-    font-size: 1.06rem;
   }
   .stone__examples {
     display: grid;
@@ -140,10 +137,9 @@ const items = await Promise.all(
   }
   .stone__examples a {
     display: block;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 3 / 4;
     overflow: hidden;
-    border-radius: var(--radius);
-    background: var(--bg-2);
+    background: var(--tint);
   }
   .stone__examples :global(img),
   .stone__examples :global(.ph) {
@@ -153,6 +149,6 @@ const items = await Promise.all(
     transition: transform 0.9s var(--ease);
   }
   .stone__examples a:hover :global(img) {
-    transform: scale(1.06);
+    transform: scale(1.05);
   }
 </style>

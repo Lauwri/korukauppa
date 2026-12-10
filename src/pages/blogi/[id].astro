@@ -31,13 +31,13 @@ const jsonLd = {
 
 <Base title={post.data.title} description={post.data.excerpt || undefined} image={share || undefined} type="article" jsonLd={jsonLd}>
   <article>
-    <header class="head">
-      <div class="wrap wrap--narrow">
-        <p class="eyebrow eyebrow--center">
+    <header class="page-head">
+      <div class="wrap">
+        <p class="note" data-reveal>
           <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
         </p>
-        <h1 class="h1">{post.data.title}</h1>
-        {post.data.excerpt && <p class="lead">{post.data.excerpt}</p>}
+        <h1 class="display" data-reveal style="--i:1">{post.data.title}</h1>
+        {post.data.excerpt && <p data-reveal style="--i:2">{post.data.excerpt}</p>}
       </div>
     </header>
     {
@@ -47,14 +47,16 @@ const jsonLd = {
         </div>
       )
     }
-    <div class="wrap wrap--narrow prose" set:html={html} />
+    <div class="wrap">
+      <div class="prose" set:html={html} />
+    </div>
   </article>
 
-  <nav class="wrap wrap--narrow pager" aria-label="Muut kirjoitukset">
+  <nav class="wrap pager" aria-label="Muut kirjoitukset">
     {
       older ? (
         <a href={url(`/blogi/${older.id}/`)}>
-          <small>Edellinen</small>
+          <small class="note">Edellinen</small>
           <span>{older.data.title}</span>
         </a>
       ) : (
@@ -64,12 +66,12 @@ const jsonLd = {
     {
       newer ? (
         <a class="pager__next" href={url(`/blogi/${newer.id}/`)}>
-          <small>Seuraava</small>
+          <small class="note">Seuraava</small>
           <span>{newer.data.title}</span>
         </a>
       ) : (
         <a class="pager__next" href={url('/blogi/')}>
-          <small>Blogi</small>
+          <small class="note">Blogi</small>
           <span>Kaikki kirjoitukset</span>
         </a>
       )
@@ -78,12 +80,12 @@ const jsonLd = {
 </Base>
 
 <style>
-  .head {
-    padding-block: clamp(3rem, 7vw, 6rem) clamp(2rem, 4vw, 3rem);
-    text-align: center;
+  .page-head .display {
+    max-width: 18ch;
+    margin-top: 0.75rem;
   }
-  .head .lead {
-    margin: 1.5rem auto 0;
+  .page-head .note {
+    margin: 0;
   }
   .figure {
     margin-bottom: clamp(2rem, 5vw, 4rem);
@@ -92,35 +94,28 @@ const jsonLd = {
     width: 100%;
     max-height: 70vh;
     object-fit: cover;
-    border-radius: var(--radius);
   }
   .pager {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem;
-    margin-top: clamp(3rem, 6vw, 5rem);
-    padding-block: 2rem var(--section);
-    border-top: 1px solid var(--line);
+    padding-block: clamp(4rem, 8vw, 7rem) var(--section);
   }
   .pager a {
     display: grid;
     gap: 0.35rem;
+    align-content: start;
     text-decoration: none;
-  }
-  .pager small {
-    font-size: 0.72rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--gold-text);
   }
   .pager span {
     font-family: var(--serif);
-    font-size: 1.4rem;
+    font-size: var(--t-sub);
     line-height: 1.2;
   }
   .pager a:hover span {
     text-decoration: underline;
-    text-decoration-color: var(--gold);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
   }
   .pager__next {
     text-align: right;

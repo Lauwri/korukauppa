@@ -4,28 +4,25 @@ import { url } from '../lib/site';
 ---
 
 <Base title="Sivua ei löytynyt" noindex>
-  <section class="wrap wrap--narrow lost">
-    <span class="gem" style="--c:#cdd6e4"></span>
-    <p class="eyebrow eyebrow--center">404</p>
-    <h1 class="h1">Tämä helmi on <em>vierähtänyt</em> hukkaan</h1>
-    <p class="lead">Etsimääsi sivua ei löytynyt. Koru on ehkä jo myyty tai osoite on muuttunut.</p>
+  <section class="wrap lost">
+    <h1 class="display">Tämä helmi vierähti hukkaan</h1>
+    <p>Etsimääsi sivua ei löytynyt. Koru on ehkä jo myyty tai osoite on muuttunut.</p>
     <p><a class="btn" href={url('/korut/')}>Katso kaikki korut</a></p>
   </section>
 </Base>
 
 <style>
   .lost {
-    display: grid;
-    justify-items: center;
-    gap: 1rem;
     padding-block: clamp(4rem, 12vw, 9rem);
-    text-align: center;
   }
-  .lost .gem {
-    font-size: 4.5rem;
-    margin-bottom: 1rem;
+  .lost .display {
+    max-width: 9em;
   }
-  .lost .lead {
-    margin-bottom: 1rem;
+  .lost p {
+    max-width: 34rem;
+    margin: 1.5rem 0 0;
+  }
+  .lost p + p {
+    margin-top: 2rem;
   }
 </style>

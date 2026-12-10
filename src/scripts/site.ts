@@ -1,4 +1,7 @@
 import { readCart, addToCart, inCart, basePath } from './cart';
+import './scenery';
+
+(window as unknown as { __kivenkajoReady?: boolean }).__kivenkajoReady = true;
 
 // ----- Ostoskorin laskuri -----
 function updateCount() {
@@ -78,14 +81,7 @@ toggle?.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expand
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') setMenu(false);
 });
-window.matchMedia('(min-width: 821px)').addEventListener('change', () => setMenu(false));
-
-// ----- Yläpalkin viiva vierittäessä -----
-if (header) {
-  const onScroll = () => header.classList.toggle('is-stuck', window.scrollY > 8);
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
-}
+window.matchMedia('(min-width: 861px)').addEventListener('change', () => setMenu(false));
 
 // ----- Sisällön pehmeä esiintulo -----
 const revealEls = document.querySelectorAll<HTMLElement>('[data-reveal]');

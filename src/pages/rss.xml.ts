@@ -6,7 +6,7 @@ import { settings, url } from '../lib/site';
 export const GET: APIRoute = async (context) => {
   const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
   return rss({
-    title: `${settings.name} – blogi`,
+    title: `${settings.name}: blogi`,
     description: settings.description,
     site: new URL(url('/'), context.site).toString(),
     items: posts.map((post) => ({

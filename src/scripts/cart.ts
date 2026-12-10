@@ -24,7 +24,7 @@ export function writeCart(items: CartItem[]): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(items));
   } catch {
-    /* yksityinen selaus tms. – kori toimii vain tämän sivun ajan */
+    /* yksityinen selaus tms.: kori toimii vain tämän sivun ajan */
   }
   document.dispatchEvent(new CustomEvent('cart:change', { detail: items }));
 }
