@@ -1,5 +1,5 @@
 ---
-// Taustan hopeinen viivapiirros: kaksi kuusta, poro ja tähtiä.
+// Taustan hopeinen viivapiirros: kaksi kuusta ja taimi, niiden edessä asteleva poro ja tähtiä.
 // Sivu kulkee kuusia pitkin latvasta juurelle, kun sitä vierittää (parallaksi).
 // Kuvat piirtää scripts/make-scenery.mjs, liikkeen hoitaa src/scripts/scenery.ts.
 // Ilman skriptiä tai kun liike on käyttäjän asetuksissa vähennetty, piirros on paikallaan sivun lopussa.
@@ -19,9 +19,9 @@ import { url } from '../lib/site';
     /* Aukio sivun lopussa: täällä näkyvät kuusten tyvi, maan viiva ja poro. */
     --ground: 3.5rem; /* maan korkeus aukion alareunasta */
     --tree-w: 60vw;
-    --tree-x: 64vw; /* kuusten paikka vaakasuunnassa */
+    --tree-x: 40vw; /* kuusten paikka vaakasuunnassa */
     --deer-h: clamp(9rem, 24vh, 12rem);
-    --deer-x: 4vw;
+    --deer-x: calc(var(--tree-x) + var(--tree-w) * 0.02); /* poro seisoo kuusten edessä oikealla */
     --stars-w: 100vw;
     position: relative;
     height: calc(var(--deer-h) + var(--ground) + 4rem);
@@ -51,7 +51,7 @@ import { url } from '../lib/site';
     height: auto;
   }
   .scenery__deer {
-    bottom: calc(var(--ground) - var(--deer-h) * 0.04);
+    bottom: calc(var(--ground) - var(--deer-h) * 0.075);
     left: var(--deer-x);
     height: var(--deer-h);
     width: auto;
@@ -67,9 +67,8 @@ import { url } from '../lib/site';
     .clearing {
       --ground: 5rem;
       --tree-w: min(30vw, 24rem);
-      --tree-x: 70vw;
+      --tree-x: 62vw;
       --deer-h: clamp(12rem, 34vh, 20rem);
-      --deer-x: 42vw;
       --stars-w: max(60vw, 44rem);
     }
     .scenery img {
@@ -94,13 +93,13 @@ import { url } from '../lib/site';
   }
   :global(html.parallax) .clearing {
     --tree-w: 100vw;
-    --tree-x: 72vw;
+    --tree-x: 44vw;
     --stars-w: 130vw;
   }
   @media (min-width: 900px) {
     :global(html.parallax) .clearing {
       --tree-w: min(46vw, 40rem);
-      --tree-x: 70vw;
+      --tree-x: 62vw;
       --stars-w: max(60vw, 44rem);
     }
   }
