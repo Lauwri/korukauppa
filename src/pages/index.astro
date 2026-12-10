@@ -42,7 +42,7 @@ const jsonLd = {
       {
         heroPick && (
           <a class="hero__media" href={url(heroPick.path)} data-reveal style="--i:3">
-            <div class="hero__frame">
+            <div class="hero__frame blend">
               <Img
                 image={heroPick.images[0]}
                 alt={heroPick.title}
@@ -113,7 +113,7 @@ const jsonLd = {
 
   <section class="section">
     <div class="wrap story">
-      <div class="story__media" data-reveal style="--i:2">
+      <div class="story__media blend" data-reveal style="--i:2">
         <Img image={storyImage} alt={`${settings.name}n koruja`} color="#a5682a" sizes="(min-width: 900px) 42vw, 100vw" widths={[480, 720, 960, 1280]} />
       </div>
       <div class="story__text">

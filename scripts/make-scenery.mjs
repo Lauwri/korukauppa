@@ -1,275 +1,215 @@
-// Piirtää taustan hopeisen puun ja poron SVG-tiedostoiksi (public/scenery/).
-// Kuviot ovat omaa käsialaa: laserleikatun metallin tyylinen elämänpuu ja poro.
+// Piirtää taustan hopeiset viivapiirrokset SVG-tiedostoiksi (public/scenery/):
+// kaksi hoikkaa kuusta ja maan viiva, poro sekä tähtiä. Kuviot ovat omaa käsialaa,
+// ja ne on piirretty yhtenä ohuena viivana kuin taivutetusta hopealangasta.
 // Aja uudelleen: node scripts/make-scenery.mjs
 import { writeFileSync, mkdirSync } from 'node:fs';
 
-// --- pieni siemenellinen satunnaisluku, jotta puu on joka kerta sama ---
+// Siemenellinen satunnaisluku, jotta piirros on joka kerta sama.
 let seed = 20261224;
 const rnd = () => {
   seed = (seed * 1664525 + 1013904223) % 4294967296;
   return seed / 4294967296;
 };
 const rr = (a, b) => a + (b - a) * rnd();
-const f = (n) => Math.round(n);
-const RAD = Math.PI / 180;
+const f = (n) => Math.round(n * 10) / 10;
 
-/** Kapeneva oksa keskiviivan pisteistä. pts: [{x,y,w}] */
-function limb(pts) {
-  const left = [];
-  const right = [];
-  for (let i = 0; i < pts.length; i++) {
-    const a = pts[Math.max(0, i - 1)];
-    const b = pts[Math.min(pts.length - 1, i + 1)];
-    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-    const nx = -(b.y - a.y) / len;
-    const ny = (b.x - a.x) / len;
-    const h = pts[i].w / 2;
-    left.push([pts[i].x + nx * h, pts[i].y + ny * h]);
-    right.push([pts[i].x - nx * h, pts[i].y - ny * h]);
-  }
-  const all = [...left, ...right.reverse()];
-  return smooth(all);
-}
-
-/** Pehmeä suljettu käyrä pisteiden kautta (Catmull-Rom -> Bezier). */
-function smooth(p, tension = 0.5) {
+/** Pehmeä käyrä pisteiden kautta (Catmull-Rom -> Bezier). */
+function curve(p, closed = false, tension = 0.5) {
   const n = p.length;
+  const at = (i) => (closed ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))]);
   let d = `M${f(p[0][0])} ${f(p[0][1])}`;
-  for (let i = 0; i < n; i++) {
-    const p0 = p[(i - 1 + n) % n];
-    const p1 = p[i];
-    const p2 = p[(i + 1) % n];
-    const p3 = p[(i + 2) % n];
+  const last = closed ? n : n - 1;
+  for (let i = 0; i < last; i++) {
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
     const c1 = [p1[0] + ((p2[0] - p0[0]) * tension) / 3, p1[1] + ((p2[1] - p0[1]) * tension) / 3];
     const c2 = [p2[0] - ((p3[0] - p1[0]) * tension) / 3, p2[1] - ((p3[1] - p1[1]) * tension) / 3];
     d += `C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(p2[0])} ${f(p2[1])}`;
   }
-  return d + 'Z';
+  return d + (closed ? 'Z' : '');
 }
 
-/** Lehti: terävä kärki, pyöreä kanta. */
-function leaf(x, y, angle, len, wid) {
-  const c = Math.cos(angle);
-  const s = Math.sin(angle);
-  const P = (u, v) => `${f(x + u * c - v * s)} ${f(y + u * s + v * c)}`;
-  return `M${P(0, 0)}C${P(len * 0.18, -wid)} ${P(len * 0.62, -wid * 0.72)} ${P(len, 0)}C${P(len * 0.62, wid * 0.72)} ${P(len * 0.18, wid)} ${P(0, 0)}Z`;
-}
-
-const paths = [];
-const leaves = [];
-
-/**
- * Kasvattaa oksan: se lähtee suuntaan `angle` ja kaartuu kohti suuntaa `toward`.
- * Oksasta haarautuu pienempiä oksia, ja ohuimpien päihin tulee lehtiä.
- */
-function grow(x, y, angle, length, width, depth, toward = -90 * RAD, side = 1) {
-  const steps = Math.max(6, Math.round(length / 40));
-  const pts = [{ x, y, w: width }];
-  let a = angle;
-  const bend = ((toward - angle) * rr(0.55, 0.9)) / steps;
-  const wobble = rr(0.02, 0.045) * (rnd() < 0.5 ? -1 : 1);
-  const kids = [];
-  for (let i = 1; i <= steps; i++) {
-    const t = i / steps;
-    a += bend + wobble * Math.sin(t * 6);
-    x += Math.cos(a) * (length / steps);
-    y += Math.sin(a) * (length / steps);
-    const w = width * (1 - t) ** 0.8 + 6 * t;
-    pts.push({ x, y, w, a });
-  }
-  paths.push(limb(pts));
-
-  if (depth > 0) {
-    const count = 2;
-    for (let k = 0; k < count; k++) {
-      const t = 0.34 + (k / count) * 0.6 + rr(-0.04, 0.04);
-      const p = pts[Math.round(t * steps)];
-      side = -side;
-      const spread = rr(38, 62) * RAD * side;
-      kids.push([p.x, p.y, p.a + spread, length * rr(0.44, 0.58) * (1 - t * 0.2), Math.max(9, p.w * 0.74), depth - 1, toward + side * rr(0.1, 0.5), side]);
-    }
-  }
-  // lehdet: kärkeen aina, ohuille oksille myös varteen
-  const tip = pts[pts.length - 1];
-  leaves.push(leaf(tip.x, tip.y, tip.a + rr(-0.15, 0.15), rr(84, 108), rr(23, 29)));
-  if (depth <= 1) {
-    const n = depth === 0 ? 2 : 1;
-    for (let k = 0; k < n; k++) {
-      const t = depth === 0 ? 0.35 + k * 0.33 : 0.82;
-      const p = pts[Math.round(t * steps)];
-      side = -side;
-      leaves.push(leaf(p.x, p.y, p.a + side * rr(40, 62) * RAD, rr(72, 96), rr(21, 27)));
-    }
-  }
-  kids.forEach((k) => grow(...k));
-}
-
-// ---------------------------------------------------------------- puu
-const W = 1300;
-const H = 3200;
-const GROUND = 3060;
-const CX = 650;
-const CROWN_Y = 1080;
-
-// Runko: loiva S-mutka, levenee tyveä kohti.
-const trunk = [];
-const trunkAt = (y) => {
-  const t = (GROUND - y) / (GROUND - CROWN_Y);
-  return { x: CX + Math.sin(t * 5.2 + 0.4) * 52 * (0.35 + t * 0.65) - 10, t };
-};
-for (let y = GROUND + 20; y >= CROWN_Y - 10; y -= 40) {
-  const { x, t } = trunkAt(y);
-  const flare = Math.max(0, 1 - (GROUND - y) / 300);
-  trunk.push({ x, y, w: 104 - 46 * Math.min(1, Math.max(0, t)) + flare * flare * 190 });
-}
-paths.push(limb(trunk));
-
-// Maa: virtaava kiila rungon alla, kuten metallisessa seinäkoristeessa.
-const ground = smooth([
-  [70, GROUND + 58],
-  [300, GROUND + 22],
-  [520, GROUND - 4],
-  [650, GROUND - 22],
-  [790, GROUND - 2],
-  [1010, GROUND + 14],
-  [1240, GROUND + 30],
-  [1040, GROUND + 62],
-  [800, GROUND + 78],
-  [560, GROUND + 96],
-  [330, GROUND + 92],
-]);
-
-// Sivuoksat rungon varrella: vuorotellen vasemmalle ja oikealle.
-const sideBranches = [
-  [2640, -1, 440, 32],
-  [2360, 1, 500, 34],
-  [2080, -1, 540, 36],
-  [1800, 1, 560, 38],
-  [1540, -1, 560, 40],
-  [1300, 1, 520, 38],
-];
-for (const [y, dir, len, w] of sideBranches) {
-  const { x } = trunkAt(y);
-  const start = (-90 + dir * rr(62, 76)) * RAD;
-  grow(x + dir * 14, y, start, len, w, 1, (-90 + dir * rr(8, 30)) * RAD, dir);
-}
-
-// Latvus: runko haarautuu viuhkaksi.
-const top = trunkAt(CROWN_Y);
-for (const [deg, len, w] of [
-  [-62, 620, 42],
-  [-27, 720, 48],
-  [5, 800, 52],
-  [36, 720, 48],
-  [66, 620, 42],
-]) {
-  grow(top.x + deg * 0.25, CROWN_Y + 20, (-90 + deg * 1.2) * RAD, len, w, 2, (-90 + deg * 0.25) * RAD, deg > 0 ? 1 : -1);
-}
-
-const silver = (id, x2, y2) => `
-    <linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${x2}" y2="${y2}" spreadMethod="reflect">
-      <stop offset="0" stop-color="#d9dcde"/>
-      <stop offset="0.22" stop-color="#b4b9bd"/>
-      <stop offset="0.45" stop-color="#e6e8ea"/>
-      <stop offset="0.7" stop-color="#a9afb4"/>
-      <stop offset="1" stop-color="#cfd3d6"/>
+/** Hopealangan sävyt: vaalea ja tumma vuorottelevat viistosti. */
+const silver = (w, h) => `<linearGradient id="s" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${w}" y2="${h}" spreadMethod="reflect">
+      <stop offset="0" stop-color="#aab0b5"/>
+      <stop offset="0.3" stop-color="#7f878d"/>
+      <stop offset="0.55" stop-color="#c3c8cc"/>
+      <stop offset="0.8" stop-color="#8a9197"/>
+      <stop offset="1" stop-color="#b4babf"/>
     </linearGradient>`;
 
-const treeSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 0 ${W + 300} ${H}" width="${W + 300}" height="${H}">
-  <defs>${silver('s', 420, 300)}
+/** Kokoaa SVG:n: sama viiva kahdesti (pehmeä varjo ja hopealanka). */
+function svg(viewBox, w, h, grad, body) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${w}" height="${h}" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    ${silver(...grad)}
+    <g id="a">${body}</g>
   </defs>
-  <use href="#t" fill="#6f777d" opacity="0.16" transform="translate(7 9)"/>
-  <g id="t">
-    <path d="${ground}"/>
-    ${paths.map((d) => `<path d="${d}"/>`).join('')}
-    <path d="${leaves.join('')}"/>
-  </g>
-  <use href="#t" fill="url(#s)"/>
+  <use href="#a" stroke="#4d555b" opacity="0.14" transform="translate(2.5 3.5)"/>
+  <use href="#a" stroke="url(#s)"/>
 </svg>
 `;
+}
+
+// ---------------------------------------------------------------- kuuset ja maa
+const TW = 1000;
+const TH = 3200;
+const GROUND = 3060;
+
+function spruce(cx, topY, baseY, maxLen, phase) {
+  const out = [];
+  const xAt = (y) => {
+    const t = (y - topY) / (baseY - topY);
+    return cx + Math.sin(t * 3.1 + phase) * 16 * t;
+  };
+  // runko
+  const trunk = [];
+  for (let y = topY - 46; y <= baseY; y += 90) trunk.push([xAt(y), y]);
+  trunk.push([xAt(baseY), baseY]);
+  out.push(`<path stroke-width="7.5" d="${curve(trunk)}"/>`);
+
+  // oksakerrokset: lyhyet ylhäällä, pitenevät alaspäin ja riippuvat kuin kuusen oksat
+  const zone = (baseY - topY) * 0.64;
+  let y = topY + 22;
+  let gap = 36;
+  const boughs = [];
+  const ticks = [];
+  while (y < topY + zone) {
+    const frac = (y - topY) / zone;
+    for (const side of [-1, 1]) {
+      const y0 = y + rr(-10, 12);
+      const x0 = xAt(y0);
+      const len = (26 + maxLen * frac ** 0.82) * rr(0.8, 1.08);
+      const drop = len * rr(0.34, 0.5);
+      const pts = [
+        [x0, y0],
+        [x0 + side * len * 0.32, y0 + drop * 0.12],
+        [x0 + side * len * 0.68, y0 + drop * 0.5],
+        [x0 + side * len, y0 + drop],
+        [x0 + side * (len + len * 0.07), y0 + drop - len * 0.035],
+      ];
+      boughs.push(curve(pts));
+      // riippuvat havut oksan alla
+      const n = Math.floor(len / 62);
+      for (let k = 1; k <= n; k++) {
+        const t = k / (n + 1);
+        const bx = x0 + side * len * (0.25 + t * 0.7);
+        const by = y0 + drop * (0.08 + t * 0.85);
+        const tl = rr(18, 34) * (0.6 + frac * 0.6);
+        ticks.push(`M${f(bx)} ${f(by)}q${f(side * tl * 0.1)} ${f(tl * 0.6)} ${f(side * tl * 0.42)} ${f(tl)}`);
+      }
+    }
+    gap = 36 + frac * 58;
+    y += gap * rr(0.9, 1.1);
+  }
+  out.push(`<path stroke-width="6" d="${boughs.join('')}"/>`);
+  out.push(`<path stroke-width="5" d="${ticks.join('')}"/>`);
+
+  // muutama kuiva oksantynkä paljaassa rungossa
+  const stubs = [];
+  for (let k = 0; k < 4; k++) {
+    const ys = topY + zone + (baseY - topY - zone) * (0.1 + k * 0.2) + rr(-30, 30);
+    const side = k % 2 ? 1 : -1;
+    const l = rr(26, 54);
+    stubs.push(`M${f(xAt(ys))} ${f(ys)}q${f(side * l * 0.6)} ${f(l * 0.02)} ${f(side * l)} ${f(l * 0.3)}`);
+  }
+  out.push(`<path stroke-width="5.5" d="${stubs.join('')}"/>`);
+  return out.join('');
+}
+
+const ground = [
+  curve([
+    [30, GROUND + 34],
+    [180, GROUND + 14],
+    [330, GROUND + 2],
+    [520, GROUND - 6],
+    [700, GROUND + 4],
+    [850, GROUND + 20],
+    [975, GROUND + 26],
+  ]),
+  curve([
+    [120, GROUND + 78],
+    [260, GROUND + 62],
+    [420, GROUND + 58],
+    [560, GROUND + 66],
+  ]),
+  curve([
+    [640, GROUND + 60],
+    [760, GROUND + 56],
+    [880, GROUND + 64],
+  ]),
+];
+
+const trees = spruce(610, 170, GROUND - 2, 250, 0.4) + spruce(370, 980, GROUND + 4, 205, 2.2) + `<path stroke-width="6.5" d="${ground.join('')}"/>`;
+const treeSvg = svg(`0 0 ${TW} ${TH}`, TW, TH, [380, 300], trees);
+
+// ---------------------------------------------------------------- poro
+// Sivusta nähty poro yhtenä ääriviivana: pää pystyssä, katse puihin päin.
+const body = curve(
+  [
+    // selkä ja kaula
+    [150, 268], [205, 256], [270, 258], [330, 252], [368, 240], [396, 214], [420, 180], [440, 150], [456, 128],
+    // pää
+    [470, 118], [492, 120], [518, 138], [544, 158], [556, 172], [548, 184], [524, 184], [500, 182],
+    // kaulan etureuna ja rinta
+    [486, 206], [474, 244], [462, 284], [452, 318],
+    // lähempi etujalka
+    [448, 356], [444, 400], [441, 440], [443, 470], [445, 512], [446, 538], [456, 556], [438, 560], [434, 540],
+    [431, 510], [428, 470], [424, 440], [418, 404], [406, 378],
+    // vatsa
+    [396, 386], [350, 392], [300, 388], [262, 378], [246, 364],
+    // lähempi takajalka: reisi, kinner ja sorkka
+    [240, 384], [241, 410], [227, 444], [225, 480], [227, 518], [229, 540], [239, 556], [221, 560], [217, 540],
+    [213, 514], [209, 480], [200, 440], [196, 404], [178, 366], [158, 328], [146, 298], [143, 280],
+  ],
+  true,
+  0.55,
+);
+const farFront = curve([[400, 388], [392, 420], [386, 444], [385, 480], [385, 520], [386, 540], [394, 556], [378, 560], [374, 540], [372, 510], [372, 476], [374, 444], [378, 416], [380, 392]]);
+const farHind = curve([[268, 382], [272, 412], [262, 446], [262, 482], [264, 520], [266, 540], [276, 556], [258, 560], [254, 540], [250, 514], [247, 480], [244, 452]]);
+const ear = curve([[458, 126], [440, 108], [428, 104], [434, 120], [450, 134]]);
+const tail = curve([[146, 282], [128, 292], [120, 308], [136, 306], [150, 298]]);
+function antler(dx, dy, k) {
+  const T = (pts) => curve(pts.map(([x, y]) => [480 + (x - 480) * k + dx, 134 + (y - 134) * k + dy]));
+  return [
+    T([[480, 134], [466, 90], [446, 40], [438, -14], [450, -64], [476, -98], [508, -112]]),
+    T([[446, 40], [418, 8], [400, -32]]),
+    T([[438, -14], [410, -48], [398, -88]]),
+    T([[450, -64], [436, -102], [438, -134]]),
+    T([[476, -98], [482, -132], [494, -156]]),
+    T([[478, 118], [506, 92], [530, 70], [548, 46]]),
+    T([[530, 70], [554, 66], [572, 52]]),
+  ].join('');
+}
+const deerGround = curve([[80, 580], [200, 570], [330, 566], [470, 570], [590, 580]]);
+const deer =
+  `<path stroke-width="6" d="${farFront}${farHind}"/>` +
+  `<path stroke-width="7" d="${body}"/>` +
+  `<path stroke-width="6" d="${ear}${tail}"/>` +
+  `<path stroke-width="6" d="${antler(-12, -14, 1)}${antler(12, -8, 0.9)}"/>` +
+  `<path stroke-width="6" d="${deerGround}"/>` +
+  `<circle cx="504" cy="146" r="2" stroke-width="5"/>`;
+const deerSvg = svg('0 -200 660 800', 660, 800, [240, 190], deer);
+
+// ---------------------------------------------------------------- tähdet
+// Nelisakaraisia tähtiä koko matkan varrelle. Liikkuvat hitaammin kuin puut, joten ne jäävät kauemmas.
+const SW = 1000;
+const SH = 2600;
+function star(x, y, r) {
+  const q = r * 0.16;
+  return `M${f(x)} ${f(y - r)}Q${f(x + q)} ${f(y - q)} ${f(x + r * 0.72)} ${f(y)}Q${f(x + q)} ${f(y + q)} ${f(x)} ${f(y + r)}Q${f(x - q)} ${f(y + q)} ${f(x - r * 0.72)} ${f(y)}Q${f(x - q)} ${f(y - q)} ${f(x)} ${f(y - r)}Z`;
+}
+const stars = [];
+const dots = [];
+for (let i = 0; i < 18; i++) {
+  const y = 70 + (i / 18) * (SH - 180) + rr(-40, 40);
+  const x = i % 2 ? rr(40, 420) : rr(560, 960);
+  stars.push(star(x, y, rr(11, 24)));
+  if (i % 3 === 0) dots.push(`<circle cx="${f(x + rr(-120, 120))}" cy="${f(y + rr(50, 110))}" r="2.4"/>`);
+}
+const starSvg = svg(`0 0 ${SW} ${SH}`, SW, SH, [300, 260], `<path stroke-width="4" d="${stars.join('')}"/><g stroke-width="5">${dots.join('')}</g>`);
 
 mkdirSync('public/scenery', { recursive: true });
 writeFileSync('public/scenery/puu.svg', treeSvg);
-console.log('puu.svg', (treeSvg.length / 1024).toFixed(1), 'kB,', paths.length, 'oksaa,', leaves.length, 'lehteä');
-
-// ---------------------------------------------------------------- poro
-// Sivusta nähty poro, joka katsoo oikealle puuta kohti.
-const L = (pts) => limb(pts.map(([x, y, w]) => ({ x, y, w })));
-const deer = [];
-
-// Vartalo, kaula ja pää yhtenä pehmeänä muotona.
-deer.push(
-  smooth([
-    [140, 270],
-    [200, 252],
-    [280, 256],
-    [345, 250],
-    [374, 238],
-    [410, 214],
-    [440, 182],
-    [466, 160],
-    [492, 150],
-    [520, 160],
-    [552, 184],
-    [582, 204],
-    [588, 220],
-    [570, 232],
-    [540, 228],
-    [514, 226],
-    [498, 258],
-    [492, 302],
-    [478, 342],
-    [450, 374],
-    [380, 386],
-    [300, 380],
-    [230, 374],
-    [180, 358],
-    [138, 326],
-    [126, 294],
-  ]),
-);
-// Jalat: etujalat suorina, takajaloissa kinner.
-deer.push(L([[436, 340, 64], [440, 420, 34], [436, 470, 25], [440, 540, 21], [442, 572, 24], [450, 590, 34]]));
-deer.push(L([[400, 350, 56], [392, 425, 30], [384, 474, 23], [380, 545, 19], [380, 574, 22], [388, 590, 32]]));
-deer.push(L([[178, 300, 100], [198, 380, 60], [174, 442, 31], [182, 520, 22], [186, 572, 24], [196, 590, 34]]));
-deer.push(L([[222, 310, 84], [244, 386, 50], [226, 446, 28], [236, 524, 20], [242, 574, 22], [252, 590, 32]]));
-// Häntä ja korva
-const deerLeaves = [leaf(136, 280, 150 * RAD, 44, 17), leaf(476, 162, -150 * RAD, 46, 13)];
-// Sarvet: pääkaari taakse ja ylös, kärjet eteen. Kaksi sarvea hieman eri asennoissa.
-function antler(dx, dy, k) {
-  const P = (pts) => L(pts.map(([x, y, w]) => [478 + (x - 478) * k + dx, 126 + (y - 126) * k + dy, w * k]));
-  deer.push(P([[480, 130, 17], [462, 82, 14], [440, 30, 13], [430, -28, 12], [442, -80, 11], [470, -116, 9], [506, -132, 5]]));
-  deer.push(P([[441, 34, 12], [412, 2, 10], [392, -40, 5]]));
-  deer.push(P([[431, -24, 11], [402, -58, 9], [388, -100, 5]]));
-  deer.push(P([[442, -78, 10], [428, -118, 8], [430, -152, 5]]));
-  deer.push(P([[468, -114, 9], [474, -150, 7], [488, -176, 4]]));
-  deer.push(P([[476, 112, 13], [504, 84, 11], [528, 62, 10], [548, 36, 5]]));
-  deer.push(P([[526, 64, 9], [552, 60, 7], [572, 46, 4]]));
-}
-antler(8, 26, 1);
-antler(36, 34, 0.9);
-const deerGround = smooth([
-  [40, 608],
-  [170, 590],
-  [320, 584],
-  [470, 590],
-  [600, 604],
-  [470, 622],
-  [300, 630],
-  [150, 624],
-]);
-
-const deerSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -170 660 810" width="660" height="810">
-  <defs>${silver('s', 260, 190)}
-  </defs>
-  <use href="#d" fill="#6f777d" opacity="0.16" transform="translate(5 6)"/>
-  <g id="d">
-    <path d="${deerGround}"/>
-    ${deer.map((d) => `<path d="${d}"/>`).join('')}
-    <path d="${deerLeaves.join('')}"/>
-  </g>
-  <use href="#d" fill="url(#s)"/>
-</svg>
-`;
 writeFileSync('public/scenery/poro.svg', deerSvg);
-console.log('poro.svg', (deerSvg.length / 1024).toFixed(1), 'kB');
+writeFileSync('public/scenery/tahdet.svg', starSvg);
+for (const [n, s] of [['puu', treeSvg], ['poro', deerSvg], ['tahdet', starSvg]]) console.log(`${n}.svg`, (s.length / 1024).toFixed(1), 'kB');

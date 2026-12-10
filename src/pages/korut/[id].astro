@@ -65,7 +65,7 @@ const jsonLd = {
 
     <article class="product">
       <div class="gallery" data-gallery>
-        <div class="gallery__stage">
+        <div class="gallery__stage blend">
           {
             product.images.length ? (
               product.images.map((image, i) => (
@@ -90,7 +90,7 @@ const jsonLd = {
           product.images.length > 1 && (
             <div class="gallery__thumbs">
               {product.images.map((image, i) => (
-                <button type="button" data-thumb={i} aria-label={`Näytä kuva ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}>
+                <button class="blend" type="button" data-thumb={i} aria-label={`Näytä kuva ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}>
                   <Img image={image} alt="" widths={[160, 320]} sizes="80px" />
                 </button>
               ))}

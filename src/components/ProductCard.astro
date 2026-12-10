@@ -26,7 +26,7 @@ const color = product.stones[0]?.color;
   style={`--i:${index % 4}`}
 >
   <a class="card__link" href={url(product.path)}>
-    <div class="card__media">
+    <div class="card__media blend">
       <Img image={first} alt={product.title} color={color} eager={eager} sizes={sizes} class="card__img" />
       {second && <Img image={second} alt="" sizes={sizes} class="card__img card__img--alt" />}
     </div>

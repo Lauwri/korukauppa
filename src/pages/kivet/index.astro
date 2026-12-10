@@ -58,7 +58,7 @@ const items = await Promise.all(
           </div>
           <div class="stone__examples">
             {examples.map((p) => (
-              <a href={url(p.path)} title={p.title}>
+              <a class="blend" href={url(p.path)} title={p.title}>
                 <Img image={p.images[0]} alt={p.title} color={stone.color} widths={[240, 480]} sizes="(min-width: 900px) 12vw, 30vw" />
               </a>
             ))}

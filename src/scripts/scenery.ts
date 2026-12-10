@@ -1,11 +1,12 @@
-// Parallaksi: sivu kulkee hopeista puuta pitkin latvasta juurelle.
-// Puu liikkuu hitaammin kuin sisältö, ja poro nousee esiin vasta matkan lopussa.
+// Parallaksi: sivu kulkee hopeisia kuusia pitkin latvasta juurelle.
+// Kuuset liikkuvat hitaammin kuin sisältö, tähdet vielä hitaammin, ja poro nousee esiin vasta matkan lopussa.
 // Vain transform muuttuu, joten liike pysyy kevyenä myös puhelimessa.
 
 const scenery = document.querySelector<HTMLElement>('[data-scenery]');
 const clearing = document.querySelector<HTMLElement>('[data-clearing]');
 const tree = document.querySelector<HTMLElement>('[data-scenery-tree]');
 const deer = document.querySelector<HTMLElement>('[data-scenery-deer]');
+const stars = document.querySelector<HTMLElement>('[data-scenery-stars]');
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 if (scenery && clearing && tree && deer) {
@@ -31,6 +32,7 @@ if (scenery && clearing && tree && deer) {
     const rest = 1 - p;
     tree.style.transform = `translate3d(0, ${(rest * distance).toFixed(1)}px, 0)`;
     deer.style.transform = `translate3d(0, ${(rest * distance * 2.4).toFixed(1)}px, 0)`;
+    if (stars) stars.style.transform = `translate3d(0, ${(rest * distance * 0.5).toFixed(1)}px, 0)`;
   };
 
   const request = () => {
@@ -48,6 +50,7 @@ if (scenery && clearing && tree && deer) {
     } else {
       tree.style.transform = '';
       deer.style.transform = '';
+      if (stars) stars.style.transform = '';
     }
   };
 

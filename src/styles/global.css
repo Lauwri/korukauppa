@@ -8,15 +8,16 @@
    - värin tuovat korukivet ja valokuvat */
 
 :root {
-  --bg: #f5f4f0;
-  --tint: #eae8e2;
-  --tint-veil: rgb(120 112 90 / 0.088); /* sama sävy läpikuultavana, jotta taustan puu näkyy läpi */
-  --surface: #ffffff;
-  --ink: #191a18;
-  --ink-2: #5a5c57;
+  /* Lämmin pohja, joka on samaa sukua korukuvien taustojen kanssa. */
+  --bg: #f4eee7;
+  --tint: #e9e0d6;
+  --tint-veil: rgb(134 99 63 / 0.1); /* sama sävy läpikuultavana, jotta taustan piirros näkyy läpi */
+  --surface: #fffdfa;
+  --ink: #1d1a17;
+  --ink-2: #625a51;
   --accent: #1e4338;
   --accent-hover: #15322a;
-  --accent-ink: #f5f4f0;
+  --accent-ink: #f4eee7;
   --danger: #9b2c2c;
 
   --serif: 'Cormorant Garamond Variable', 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
@@ -304,6 +305,23 @@ textarea {
     radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.9) 0 3%, rgb(255 255 255 / 0.38) 11%, transparent 30%),
     radial-gradient(circle at 70% 82%, rgb(255 255 255 / 0.22), transparent 36%),
     radial-gradient(circle at 50% 45%, color-mix(in oklab, var(--gem) 80%, white) 0, var(--gem) 50%, color-mix(in oklab, var(--gem) 60%, black) 100%);
+}
+
+/* ---------- Kuvien sulautus ----------
+   Valokuvan reunat häivytetään pehmeästi, jolloin kuva sulautuu sivun pohjaan
+   eikä näytä irralliselta laatikolta. --feather säätää häivytyksen leveyttä. */
+
+.blend {
+  --feather: 16%;
+  --blend-x: linear-gradient(to right, transparent, rgb(0 0 0 / 0.5) calc(var(--feather) * 0.5), #000 var(--feather), #000 calc(100% - var(--feather)), rgb(0 0 0 / 0.5) calc(100% - var(--feather) * 0.5), transparent);
+  --blend-y: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.5) calc(var(--feather) * 0.5), #000 var(--feather), #000 calc(100% - var(--feather)), rgb(0 0 0 / 0.5) calc(100% - var(--feather) * 0.5), transparent);
+  /* Kolmas kerros pyöristää kulmat, jotta kuvasta ei jää laatikon muotoa. */
+  --blend-o: radial-gradient(ellipse farthest-corner at center, #000 58%, transparent 86%);
+  -webkit-mask-image: var(--blend-x), var(--blend-y), var(--blend-o);
+  mask-image: var(--blend-x), var(--blend-y), var(--blend-o);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  background: none !important;
 }
 
 /* ---------- Tuoteruudukko ---------- */

@@ -1,25 +1,28 @@
 ---
-// Taustan hopeinen puu ja poro. Sivu kulkee puuta pitkin latvasta juurelle, kun sitä vierittää.
+// Taustan hopeinen viivapiirros: kaksi kuusta, poro ja tähtiä.
+// Sivu kulkee kuusia pitkin latvasta juurelle, kun sitä vierittää (parallaksi).
 // Kuvat piirtää scripts/make-scenery.mjs, liikkeen hoitaa src/scripts/scenery.ts.
-// Ilman skriptiä tai kun liike on käyttäjän asetuksissa vähennetty, puu on paikallaan sivun alaosassa.
+// Ilman skriptiä tai kun liike on käyttäjän asetuksissa vähennetty, piirros on paikallaan sivun lopussa.
 import { url } from '../lib/site';
 ---
 
 <div class="clearing" data-clearing aria-hidden="true">
   <div class="scenery" data-scenery>
-    <img class="scenery__tree" src={url('/scenery/puu.svg')} alt="" width="1600" height="3200" decoding="async" data-scenery-tree />
-    <img class="scenery__deer" src={url('/scenery/poro.svg')} alt="" width="660" height="810" decoding="async" data-scenery-deer />
+    <img class="scenery__stars" src={url('/scenery/tahdet.svg')} alt="" width="1000" height="2600" decoding="async" data-scenery-stars />
+    <img class="scenery__tree" src={url('/scenery/puu.svg')} alt="" width="1000" height="3200" decoding="async" data-scenery-tree />
+    <img class="scenery__deer" src={url('/scenery/poro.svg')} alt="" width="660" height="800" decoding="async" data-scenery-deer />
   </div>
 </div>
 
 <style>
   .clearing {
-    /* Aukio sivun lopussa: täällä näkyvät puun tyvi ja poro. */
+    /* Aukio sivun lopussa: täällä näkyvät kuusten tyvi, maan viiva ja poro. */
     --ground: 3.5rem; /* maan korkeus aukion alareunasta */
-    --tree-w: min(100vw, 30rem);
-    --tree-x: 50vw; /* rungon paikka vaakasuunnassa */
+    --tree-w: 60vw;
+    --tree-x: 64vw; /* kuusten paikka vaakasuunnassa */
     --deer-h: clamp(9rem, 24vh, 12rem);
     --deer-x: 4vw;
+    --stars-w: 100vw;
     position: relative;
     height: calc(var(--deer-h) + var(--ground) + 4rem);
   }
@@ -37,34 +40,47 @@ import { url } from '../lib/site';
     /* Hillitty: korut ja teksti pysyvät pääosassa. */
     opacity: 0.5;
   }
+  .scenery .scenery__deer {
+    opacity: 0.75;
+  }
   .scenery__tree {
-    /* Kuvan korkeus on kaksi kertaa leveys, ja maa on 4,4 % kuvan alareunasta. */
-    bottom: calc(var(--ground) - var(--tree-w) * 0.088);
+    /* Kuvan korkeus on 3,2 kertaa leveys, ja maan viiva on 14 % leveydestä kuvan alareunan yläpuolella. */
+    bottom: calc(var(--ground) - var(--tree-w) * 0.14);
     left: calc(var(--tree-x) - var(--tree-w) / 2);
     width: var(--tree-w);
     height: auto;
   }
   .scenery__deer {
-    bottom: calc(var(--ground) - var(--deer-h) * 0.085);
+    bottom: calc(var(--ground) - var(--deer-h) * 0.04);
     left: var(--deer-x);
     height: var(--deer-h);
     width: auto;
+  }
+  .scenery__stars {
+    bottom: calc(var(--ground) + var(--deer-h) * 0.9);
+    left: calc(50vw - var(--stars-w) / 2);
+    width: var(--stars-w);
+    height: auto;
   }
 
   @media (min-width: 900px) {
     .clearing {
       --ground: 5rem;
-      --tree-w: min(62vw, 56rem);
-      --tree-x: 66vw;
+      --tree-w: min(30vw, 24rem);
+      --tree-x: 70vw;
       --deer-h: clamp(12rem, 34vh, 20rem);
-      --deer-x: 14vw;
+      --deer-x: 42vw;
+      --stars-w: max(60vw, 44rem);
     }
     .scenery img {
       opacity: 0.6;
     }
+    .scenery .scenery__deer {
+      opacity: 0.85;
+    }
   }
 
-  /* Liike päällä: maisema on kiinni ikkunassa ja skripti siirtää puuta vierityksen mukaan. */
+  /* Liike päällä: maisema on kiinni ikkunassa ja skripti siirtää kuvia vierityksen mukaan. */
   :global(html.parallax) .scenery {
     position: fixed;
     inset: 0 0 auto 0;
@@ -77,13 +93,15 @@ import { url } from '../lib/site';
     will-change: transform;
   }
   :global(html.parallax) .clearing {
-    --tree-w: 185vw;
-    --tree-x: 68vw;
+    --tree-w: 100vw;
+    --tree-x: 72vw;
+    --stars-w: 130vw;
   }
   @media (min-width: 900px) {
     :global(html.parallax) .clearing {
-      --tree-w: min(78vw, 72rem);
-      --tree-x: 66vw;
+      --tree-w: min(46vw, 40rem);
+      --tree-x: 70vw;
+      --stars-w: max(60vw, 44rem);
     }
   }
 </style>
