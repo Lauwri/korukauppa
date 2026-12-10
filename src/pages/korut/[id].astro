@@ -89,7 +89,7 @@ const jsonLd = {
             )
           }
         </div>
-        <Sprig seed={product.id} />
+        <Sprig seed={product.id} scale={1.05} sizes="(min-width: 900px) 24vw, 50vw" />
         </div>
         {
           product.shots.length > 1 && (
@@ -286,15 +286,14 @@ const jsonLd = {
 
   .gallery__frame {
     position: relative;
-  }
-  .gallery__frame :global(.sprig) {
-    width: 44%;
+    isolation: isolate;
+    background: var(--tint);
   }
   .gallery__stage {
     position: relative;
+    z-index: 2;
     aspect-ratio: 3 / 4;
     overflow: hidden;
-    background: var(--tint);
   }
   .gallery__slide {
     display: block;

@@ -1,78 +1,101 @@
 ---
-// Hopeinen lehtiköynnös kuvan kulmassa tai reunalla. Sama tyyli kuin taustan kuusissa ja porossa.
-// Paikka ja kuvio vaihtelevat kuvasta toiseen, mutta sama koru saa aina saman koristeen.
+// Hopeinen lehti- ja kukkakoriste kuvan tai osion kulmassa tai reunalla.
+// Palat on leikattu kehyskuvista (scripts/make-art.py -> src/assets/art/pieces).
+// Paikka ja pala vaihtelevat kuvasta toiseen, mutta sama koru saa aina saman koristeen.
 // Emoelementillä pitää olla position: relative.
-import { url, hash } from '../lib/site';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { hash } from '../lib/site';
 
+type Place = 'tl' | 'tr' | 'bl' | 'br' | 'left' | 'right';
 interface Props {
   /** Mikä tahansa pysyvä teksti, esim. korun tunniste. */
   seed: string;
-  /** Pakota paikka: tl, tr, bl, br, top tai bottom. */
-  place?: 'tl' | 'tr' | 'bl' | 'br' | 'top' | 'bottom';
+  /** Pakota paikka: tl, tr, bl, br, left tai right. */
+  place?: Place;
+  /** Koko suhteessa kehyksen leveyteen. 1 = sama kuin alkuperäisessä kehyskuvassa. */
+  scale?: number;
+  sizes?: string;
 }
-const { seed, place } = Astro.props;
+const { seed, place, scale = 1.3, sizes = '(min-width: 1080px) 14vw, (min-width: 720px) 18vw, 28vw' } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/art/pieces/*.webp', { eager: true });
+const piece = (name: string) => files[`/src/assets/art/pieces/${name}.webp`].default;
+
+// Jokaiselle paikalle omat palat sekä viereisen kulman palat peilattuina, jotta vaihtelua riittää.
+const options: Record<Place, [string, boolean][]> = {
+  tl: [['kulma-yv-1', false], ['kulma-yv-2', false], ['kulma-yo-1', true], ['kulma-yo-2', true]],
+  tr: [['kulma-yo-1', false], ['kulma-yo-2', false], ['kulma-yv-1', true], ['kulma-yv-2', true]],
+  bl: [['kulma-av-1', false], ['kulma-av-2', false], ['kulma-ao-1', true], ['kulma-ao-2', true]],
+  br: [['kulma-ao-1', false], ['kulma-ao-2', false], ['kulma-av-1', true], ['kulma-av-2', true]],
+  left: [['reuna-v-1', false], ['reuna-v-2', false], ['reuna-o-1', true], ['reuna-o-2', true]],
+  right: [['reuna-o-1', false], ['reuna-o-2', false], ['reuna-v-1', true], ['reuna-v-2', true]],
+};
+const places: Place[] = ['tl', 'tr', 'bl', 'br', 'tr', 'bl', 'tl', 'br', 'left', 'right'];
 const h = hash(seed);
-const places = ['tl', 'tr', 'bl', 'br', 'top', 'bottom', 'tr', 'bl'] as const;
 const where = place ?? places[h % places.length];
-const edge = where === 'top' || where === 'bottom';
-const variant = edge ? 2 : (h >> 4) % 2 ? 1 : 3;
-const size = { 1: [520, 520], 2: [620, 340], 3: [460, 440] }[variant]!;
+const [name, mirrored] = options[where][(h >>> 5) % options[where].length];
+const image = piece(name);
+// Kehyskuvat ovat noin 1250 pikseliä leveitä: pala saa saman osuuden kehyksen leveydestä.
+const width = ((image.width / 1250) * scale * 100).toFixed(1);
+const widths = [240, 400, image.width].filter((w, i, all) => w <= image.width && all.indexOf(w) === i);
 ---
 
-<img class={`sprig sprig--${where} sprig--v${variant}`} src={url(`/scenery/koynnos-${variant}.svg`)} alt="" width={size[0]} height={size[1]} loading="lazy" decoding="async" aria-hidden="true" />
+<Image
+  src={image}
+  alt=""
+  widths={widths}
+  sizes={sizes}
+  format="webp"
+  quality={86}
+  loading="lazy"
+  decoding="async"
+  aria-hidden="true"
+  class={`sprig sprig--${where}${mirrored ? ' sprig--mirror' : ''}`}
+  style={`--w:${width}%`}
+/>
 
 <style>
   .sprig {
-    --out-x: -5%; /* kuinka paljon köynnös ulottuu kuvan reunan yli sivulle */
-    --out-top: -6%;
-    --out-bottom: -2%; /* alhaalla vain vähän, jottei se peitä kuvan alla olevaa tekstiä */
+    --out: 4%; /* kuinka paljon koriste ulottuu kehyksen reunan yli */
     position: absolute;
-    z-index: 2;
-    width: 48%;
+    z-index: 1;
+    width: var(--w);
     height: auto;
     max-width: none;
     pointer-events: none;
     user-select: none;
   }
-  .sprig--v2 {
-    width: 64%;
-  }
-  .sprig--v3 {
-    width: 46%;
-  }
   @media (min-width: 720px) {
     .sprig {
-      --out-x: -8%;
-      --out-top: -7%;
+      --out: 6%;
     }
   }
-  /* Kuviot on piirretty vasempaan yläkulmaan; muut paikat saadaan peilaamalla. */
-  .sprig--tl {
-    top: var(--out-top);
-    left: var(--out-x);
-  }
-  .sprig--tr {
-    top: var(--out-top);
-    right: var(--out-x);
+  .sprig--mirror {
     transform: scaleX(-1);
   }
+  .sprig--tl {
+    top: calc(var(--out) * -1);
+    left: calc(var(--out) * -1);
+  }
+  .sprig--tr {
+    top: calc(var(--out) * -1);
+    right: calc(var(--out) * -1);
+  }
   .sprig--bl {
-    bottom: var(--out-bottom);
-    left: var(--out-x);
-    transform: scaleY(-1);
+    bottom: calc(var(--out) * -0.5);
+    left: calc(var(--out) * -1);
   }
   .sprig--br {
-    bottom: var(--out-bottom);
-    right: var(--out-x);
-    transform: scale(-1, -1);
+    bottom: calc(var(--out) * -0.5);
+    right: calc(var(--out) * -1);
   }
-  .sprig--top {
-    top: var(--out-top);
-    right: calc(var(--out-x) / 2);
+  .sprig--left {
+    top: 34%;
+    left: calc(var(--out) * -1);
   }
-  .sprig--bottom {
-    bottom: var(--out-bottom);
-    left: calc(var(--out-x) / 2);
-    transform: scale(-1, -1);
+  .sprig--right {
+    top: 34%;
+    right: calc(var(--out) * -1);
   }
 </style>

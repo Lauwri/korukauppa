@@ -51,14 +51,21 @@ const color = product.stones[0]?.color;
     display: block;
     text-decoration: none;
   }
+  /* Paneeli on kehyksen taustana, koriste sen päällä ja irrotettu koru koristeen edessä. */
   .card__frame {
     position: relative;
+    isolation: isolate;
+    background: var(--tint);
   }
   .card__media {
     position: relative;
+    z-index: 2;
     aspect-ratio: 3 / 4;
     overflow: hidden;
-    background: var(--tint);
+  }
+  /* Kuva, jonka taustaa ei ole vielä irrotettu, peittäisi koristeen: silloin koriste tulee eteen. */
+  .card__frame:has(:global(.card__img:not(.cut))) :global(.sprig) {
+    z-index: 3;
   }
   .card__media :global(.card__img) {
     position: absolute;

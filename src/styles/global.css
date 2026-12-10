@@ -8,16 +8,19 @@
    - värin tuovat korukivet ja valokuvat */
 
 :root {
-  /* Lämmin pohja, joka on samaa sukua korukuvien taustojen kanssa. */
-  --bg: #f4eee7;
-  --tint: #e9e0d6;
-  --tint-veil: rgb(134 99 63 / 0.1); /* sama sävy läpikuultavana, jotta taustan piirros näkyy läpi */
+  /* Vaalea pohja on samaa sävyä kuin taustan hopeinen talvimaisema. */
+  --bg: #f4edea;
+  --bg-rgb: 244 237 234;
+  --tint: #eae0db;
+  --tint-veil: rgb(120 92 86 / 0.09); /* sama sävy läpikuultavana, jotta taustan maisema näkyy läpi */
+  /* Harso: sisällön alla oleva läpikuultava pohjaväri, joka pitää tekstin luettavana maiseman päällä. */
+  --veil: rgb(var(--bg-rgb) / 0.78);
   --surface: #fffdfa;
   --ink: #1d1a17;
   --ink-2: #625a51;
   --accent: #1e4338;
   --accent-hover: #15322a;
-  --accent-ink: #f4eee7;
+  --accent-ink: #f4edea;
   --danger: #9b2c2c;
 
   --serif: 'Cormorant Garamond Variable', 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
@@ -47,10 +50,13 @@ html {
   scroll-padding-top: 6rem;
 }
 
+html {
+  background: var(--bg);
+}
+
 body {
   position: relative;
   margin: 0;
-  background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
   font-size: var(--t-body);
@@ -66,6 +72,8 @@ body {
 
 main {
   flex: 1;
+  /* Sivun yläosassa maisema näkyy selvemmin, alempana harso vahvistuu. */
+  background: linear-gradient(to bottom, rgb(var(--bg-rgb) / var(--veil-top, 0.5)), var(--veil) var(--veil-ramp, 26rem));
   /* Kuvien kulmakoristeet saavat ulottua kuvan yli, mutta eivät levennä sivua. */
   overflow-x: clip;
 }
