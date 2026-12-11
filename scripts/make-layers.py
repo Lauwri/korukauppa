@@ -61,11 +61,6 @@ SCENES = {
     },
 }
 LAYERS = ["tahdet", "keski", "etu"]
-# Maisema toistuu sivulla allekkain. Taustan alle lisätään pehmeä siirtymä (osuus kuvan korkeudesta),
-# jossa lumen sävy liukuu seuraavan toiston taivaan sävyyn. Etualan lehdet häivytetään ylä- ja
-# alareunasta, jotta ne eivät katkea tylppään viivaan toistojen välissä.
-SEAM = 0.10
-EDGE_FADE = 0.035
 # Kuinka paljon osan ympäriltä otetaan mukaan (pikseliä) ja kuinka pehmeä reuna on.
 GROW = {"tahdet": 10, "keski": 3, "etu": 3}
 SOFT = {"tahdet": 4.0, "keski": 1.4, "etu": 1.4}
@@ -149,29 +144,12 @@ def main():
             grown &= ~((owner != layer) & (owner != "") & (owner != "tausta"))
             alpha = np.clip(ndi.gaussian_filter(grown.astype(np.float32), SOFT[layer]) * 1.15, 0, 1)
             alpha[mine] = 1
-            if layer == "etu":
-                n = max(4, round(h * EDGE_FADE))
-                t = np.clip(np.arange(n) / (n - 1), 0, 1)
-                ease = t * t * (3 - 2 * t)
-                alpha[:n] *= ease[:, None]
-                alpha[-n:] *= ease[::-1][:, None]
             image = np.dstack([rgb, alpha * 255]).round().astype(np.uint8)
             Image.fromarray(image, "RGBA").save(OUT / f"{key}-{layer}.webp", quality=92, alpha_quality=100, method=6, exact=False)
             moved |= ndi.binary_dilation(alpha > 0.02, iterations=5)
             print(f"{key}-{layer}: {mine.mean() * 100:.1f} % kuvasta")
 
         base = fill_smooth(rgb, moved)
-        # Siirtymäkaista taustan alle: alareunan sävystä seuraavan toiston yläreunan sävyyn.
-        m = round(h * SEAM)
-        bottom, top = base[-6:].mean(0), base[:6].mean(0)
-        bottom_soft = np.stack([ndi.gaussian_filter1d(bottom[:, c], 30, mode="nearest") for c in range(3)], -1)
-        top_soft = np.stack([ndi.gaussian_filter1d(top[:, c], 30, mode="nearest") for c in range(3)], -1)
-        t = np.linspace(0, 1, m)[:, None, None]
-        strip = bottom_soft[None] * (1 - t * t * (3 - 2 * t)) + top_soft[None] * (t * t * (3 - 2 * t))
-        k = min(24, m // 3)
-        into = np.linspace(0, 1, k)[:, None, None]
-        strip[:k] = bottom[None] * (1 - into) + strip[:k] * into
-        base = np.concatenate([base, strip], 0)
         Image.fromarray(base.round().astype(np.uint8), "RGB").save(OUT / f"{key}-tausta.webp", quality=94, method=6)
         print(f"{key}-tausta: täytetty {moved.mean() * 100:.1f} % kuvasta")
 

@@ -4,9 +4,11 @@
 //
 // Ensin näytetään alkuperäinen kuva sellaisenaan. Kun liike on sallittu, src/scripts/scenery.ts
 // rakentaa sen tilalle kerrokset (scripts/make-layers.py on leikannut ne samasta kuvasta): tausta,
-// tähdet, kuuset ja poro sekä etualan lehdet. Ne liikkuvat vierittäessä kukin omaa vauhtiaan koko
-// sivun matkan, ja maisema toistuu saumattomasti, kun edellinen on liukunut ohi. Tähdet tuikkivat
-// ja lehdet huojuvat hiljaa. Sivun alussa kerrokset ovat täsmälleen alkuperäisen kuvan kohdalla.
+// tähdet, kuuset ja poro sekä etualan lehdet. Maisema näkyy vain kerran eikä toistu. Vierittäessä
+// sivu kulkee hitaasti maiseman sisään: kaukaiset vaarat kasvavat vähän, kuuset ja poro enemmän ja
+// etualan lehdet eniten, kunnes ne liukuvat reunojen yli. Samalla kerrokset nousevat kukin omaa
+// vauhtiaan. Tähdet tuikkivat ja lehdet huojuvat hiljaa. Sivun alussa kerrokset ovat täsmälleen
+// alkuperäisen kuvan kohdalla.
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import wide from '../assets/art/originals/maisema-vaaka.png';
@@ -25,17 +27,16 @@ const portrait = '(max-aspect-ratio: 1/1)';
 const tallSizes = '150vw';
 const wideSizes = '115vw';
 
-// Taustakerroksen alla on siirtymäkaista seuraavaan toistoon: kerros on sen verran muita korkeampi.
-const period = layerFile('vaaka', 'tausta').height / wide.height;
-
-// Kerrokset takaa eteen. ratio: kerroksen vauhti suhteessa taustaan (etuala liikkuu eniten).
-// Toistojen väli kasvaa samassa suhteessa, joten jokainen toisto on koossa ollessaan kohdallaan.
+// Kerrokset takaa eteen, erikseen pysty- ja vaakakuvalle.
+// zoom: kuinka paljon kerros on kasvanut sivun lopussa (0.5 = puolitoistakertainen).
+// lift: kuinka paljon kerros on noussut sivun lopussa, osuutena ikkunan korkeudesta.
+// focus: kohta kuvan korkeudesta, jonka ympäriltä kerros kasvaa (kuusilla ja porolla poron jalat).
 const layers = await Promise.all(
   [
-    { name: 'tausta', ratio: 1 },
-    { name: 'tahdet', ratio: 0.82 },
-    { name: 'keski', ratio: 1.08 },
-    { name: 'etu', ratio: 1.5 },
+    { name: 'tausta', tall: { zoom: 0.2, lift: 0.08, focus: 0.45 }, wide: { zoom: 0.16, lift: 0.05, focus: 0.5 } },
+    { name: 'tahdet', tall: { zoom: 0.08, lift: 0.2, focus: 0.3 }, wide: { zoom: 0.06, lift: 0.14, focus: 0.3 } },
+    { name: 'keski', tall: { zoom: 0.5, lift: 0.12, focus: 0.62 }, wide: { zoom: 0.36, lift: 0.09, focus: 0.765 } },
+    { name: 'etu', tall: { zoom: 1.4, lift: 0.12, focus: 0.55 }, wide: { zoom: 1, lift: 0.09, focus: 0.6 } },
   ].map(async (layer) => ({
     ...layer,
     sources: [
@@ -49,7 +50,7 @@ const layers = await Promise.all(
 );
 ---
 
-<div class="backdrop" aria-hidden="true" data-backdrop data-scene={JSON.stringify({ period, layers })} style={`--period:${period.toFixed(4)}`}>
+<div class="backdrop" aria-hidden="true" data-backdrop data-scene={JSON.stringify({ portrait, layers })}>
   <picture class="flat">
     <source media={portrait} type="image/avif" srcset={await set(tall, tallWidths, 'avif')} sizes={tallSizes} />
     <source media={portrait} type="image/webp" srcset={await set(tall, tallWidths, 'webp')} sizes={tallSizes} />
@@ -101,9 +102,6 @@ const layers = await Promise.all(
     max-width: none;
     object-fit: cover;
     object-position: 50% 0;
-  }
-  .backdrop .layer--tausta img {
-    height: calc(var(--hc) * var(--period));
   }
   /* Kerrokset odottavat piilossa, kunnes kaikki on ladattu. Sitten ne korvaavat yhtenäisen kuvan. */
   .backdrop .layer img {

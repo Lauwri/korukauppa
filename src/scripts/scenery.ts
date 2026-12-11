@@ -1,28 +1,36 @@
-// Parallaksi: taustan talvimaisema liikkuu koko sivun matkan hitaammin kuin sisältö, ja sen kerrokset
-// (tähdet, kaukaiset vaarat, kuuset ja poro, etualan lehdet) kukin omaa vauhtiaan.
-// Kun maisema on liukunut ohi, sama maisema tulee alhaalta uudelleen: liike ei lopu kesken pitkälläkään sivulla.
+// Parallaksi: taustan talvimaisema näkyy kerran, ja vierittäessä sivu kulkee hitaasti sen sisään.
+// Kerrokset (kaukaiset vaarat, tähdet, kuuset ja poro, etualan lehdet) kasvavat ja nousevat kukin omaa
+// vauhtiaan koko sivun matkan: kaukaiset vähän, läheiset paljon. Mikään ei toistu.
 // Lisäksi kuvien ja osioiden hopeiset lehtikoristeet leijuvat hieman sisällön perässä.
 // Vain transform ja translate muuttuvat, joten liike pysyy kevyenä myös puhelimessa.
 
+interface Motion {
+  zoom: number;
+  lift: number;
+  focus: number;
+}
 interface LayerData {
   name: string;
-  ratio: number;
+  tall: Motion;
+  wide: Motion;
   sources: { media: string; type: string; srcset: string; sizes: string }[];
   src: string;
 }
 interface Layer {
-  ratio: number;
-  copies: HTMLImageElement[];
+  data: LayerData;
+  img: HTMLImageElement;
+  origin: string;
 }
 
 const box = document.querySelector<HTMLElement>('[data-backdrop]');
 const drifters = Array.from(document.querySelectorAll<HTMLElement>('[data-drift]'));
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-// Taustan vauhti suhteessa vieritykseen. Lopullinen vauhti sovitetaan sivun pituuteen (ks. pace).
-const SPEED = 0.26;
+// Lyhyellä sivulla matka maiseman sisään jää kesken: koko matkaan tarvitaan vähintään näin monta ikkunallista.
+const MIN_SCREENS = 4.5;
 
 if (box) {
-  const scene = JSON.parse(box.dataset.scene || '{}') as { period?: number; layers?: LayerData[] };
+  const scene = JSON.parse(box.dataset.scene || '{}') as { portrait?: string; layers?: LayerData[] };
+  const portrait = window.matchMedia(scene.portrait || '(max-aspect-ratio: 1/1)');
   const layers: Layer[] = [];
   const near = new Set<HTMLElement>();
   let active = false;
@@ -57,35 +65,30 @@ if (box) {
         )
       : null;
 
-  // Kerrokset rakennetaan vasta, kun liike on sallittu. Jokaisesta kerroksesta on kaksi kappaletta:
-  // parhaillaan näkyvä maisema ja sen alta seuraavaksi tuleva.
+  // Kerrokset rakennetaan vasta, kun liike on sallittu.
   const build = () => {
     if (built || !scene.layers?.length) return;
     built = true;
     const images: HTMLImageElement[] = [];
     for (const data of scene.layers) {
-      const layer: Layer = { ratio: data.ratio, copies: [] };
-      for (let i = 0; i < 2; i++) {
-        const picture = document.createElement('picture');
-        picture.className = `layer layer--${data.name}`;
-        for (const source of data.sources) {
-          const el = document.createElement('source');
-          if (source.media) el.media = source.media;
-          el.type = source.type;
-          el.sizes = source.sizes;
-          el.srcset = source.srcset;
-          picture.append(el);
-        }
-        const img = document.createElement('img');
-        img.alt = '';
-        img.decoding = 'async';
-        picture.append(img);
-        img.src = data.src;
-        box.append(picture);
-        layer.copies.push(img);
-        images.push(img);
+      const picture = document.createElement('picture');
+      picture.className = `layer layer--${data.name}`;
+      for (const source of data.sources) {
+        const el = document.createElement('source');
+        if (source.media) el.media = source.media;
+        el.type = source.type;
+        el.sizes = source.sizes;
+        el.srcset = source.srcset;
+        picture.append(el);
       }
-      layers.push(layer);
+      const img = document.createElement('img');
+      img.alt = '';
+      img.decoding = 'async';
+      picture.append(img);
+      img.src = data.src;
+      box.append(picture);
+      layers.push({ data, img, origin: '' });
+      images.push(img);
     }
     // Vaihto tehdään kerralla, kun kaikki kerrokset on ladattu, jottei mikään ilmesty erikseen.
     let waiting = images.length;
@@ -116,47 +119,27 @@ if (box) {
     }
   };
 
-  // Vauhti sovitetaan niin, että sivun lopun aukiolla on kohdallaan kokonainen maisema.
-  // Mitat luetaan taustan omasta korkeudesta (lvh), joka ei muutu, kun puhelimen osoitepalkki piiloutuu.
-  let paceKey = '';
-  let paceValue = SPEED;
-  const pace = (period: number) => {
-    const full = box.offsetHeight;
-    const page = document.documentElement.scrollHeight;
-    const key = `${period.toFixed(1)}/${full}/${page}`;
-    if (key === paceKey) return paceValue;
-    paceKey = key;
-    paceValue = SPEED;
-    const clearing = document.querySelector<HTMLElement>('.clearing');
-    if (!clearing) return paceValue;
-    const top = document.querySelector<HTMLElement>('.header')?.offsetHeight ?? 0;
-    const target = Math.min(page - full, clearing.offsetTop - top - Math.max(0, (full - top - clearing.offsetHeight) / 2));
-    const rounds = Math.round((SPEED * target) / period);
-    const speed = rounds >= 1 && target > 0 ? (rounds * period) / target : SPEED;
-    if (speed >= 0.16 && speed <= 0.42) paceValue = speed;
-    return paceValue;
-  };
-
   const draw = () => {
     queued = false;
     if (!active) return;
     const view = window.innerHeight;
     const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
     if (ready && layers.length) {
-      // Maiseman korkeus ikkunassa ja toistojen väli (maisema + siirtymäkaista).
-      const height = layers[layers.length - 1].copies[0].offsetHeight;
-      const period = height * (scene.period || 1.1);
-      const moved = (pace(period) * y) / period;
-      const part = moved - Math.floor(moved);
-      layers.forEach((layer, index) => {
-        // Sama osuus matkasta kaikille, mutta etualan matka on pidempi: siitä syntyy syvyys.
-        const step = period * layer.ratio;
-        // Taustan toistot limittyvät pikselin verran, jottei niiden väliin jää hiusviivaa.
-        const lap = index === 0 ? 1 : 0;
-        layer.copies[0].style.transform = `translate3d(0, ${(-part * step).toFixed(2)}px, 0)`;
-        layer.copies[1].style.transform = `translate3d(0, ${((1 - part) * step - lap).toFixed(2)}px, 0)`;
-      });
-      state = `kerrokset liikkuvat, vieritys ${Math.round(y)}, tausta ${Math.round(-part * period)}`;
+      // Taustan oma korkeus (lvh) ei muutu, kun puhelimen osoitepalkki piiloutuu.
+      const full = box.offsetHeight;
+      const range = Math.max(1, document.documentElement.scrollHeight - full, full * MIN_SCREENS);
+      // 0 sivun alussa, 1 sivun lopussa.
+      const progress = Math.min(1, y / range);
+      const tall = portrait.matches;
+      for (const layer of layers) {
+        const motion = tall ? layer.data.tall : layer.data.wide;
+        const origin = `50% ${motion.focus * 100}%`;
+        if (layer.origin !== origin) layer.img.style.transformOrigin = layer.origin = origin;
+        const rise = (-motion.lift * full * progress).toFixed(2);
+        const scale = (1 + motion.zoom * progress).toFixed(4);
+        layer.img.style.transform = `translate3d(0, ${rise}px, 0) scale(${scale})`;
+      }
+      state = `kerrokset liikkuvat, vieritys ${Math.round(y)}, matkasta ${Math.round(progress * 100)} %`;
     }
     for (const el of near) {
       const frame = el.parentElement;
