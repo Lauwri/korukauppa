@@ -14,7 +14,7 @@
   --tint: #eae0db;
   --tint-veil: rgb(120 92 86 / 0.09); /* sama sävy läpikuultavana, jotta taustan maisema näkyy läpi */
   /* Harso: sisällön alla oleva läpikuultava pohjaväri, joka pitää tekstin luettavana maiseman päällä. */
-  --veil: rgb(var(--bg-rgb) / 0.8);
+  --veil: rgb(var(--bg-rgb) / 0.74);
   --surface: #fffdfa;
   --ink: #1d1a17;
   --ink-2: #625a51;
