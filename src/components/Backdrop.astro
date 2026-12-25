@@ -103,6 +103,14 @@ const layers = await Promise.all(
     object-fit: cover;
     object-position: 50% 0;
   }
+  /* Kerroksen kehys peittää koko taustan, joten kuva asettuu siihen kuten suoraan taustaan.
+     Tuikkiminen ja huojunta tehdään kehyksessä ja vierityksen liike kuvassa: kun samassa elementissä ei ole
+     kahta eri tahtiin kulkevaa animaatiota, selain voi ajaa molemmat sivun skriptistä erillään. */
+  .backdrop .layer {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
   /* Kerrokset odottavat piilossa, kunnes kaikki on ladattu. Sitten ne korvaavat yhtenäisen kuvan. */
   .backdrop .layer img {
     visibility: hidden;
@@ -114,10 +122,10 @@ const layers = await Promise.all(
   html.layered .backdrop .flat img {
     visibility: hidden;
   }
-  html.layered .backdrop .layer--tahdet img {
+  html.layered .backdrop .layer--tahdet {
     animation: backdrop-twinkle 5.5s ease-in-out infinite;
   }
-  html.layered .backdrop .layer--etu img {
+  html.layered .backdrop .layer--etu {
     animation: backdrop-sway 12s ease-in-out infinite;
   }
   @keyframes backdrop-twinkle {
